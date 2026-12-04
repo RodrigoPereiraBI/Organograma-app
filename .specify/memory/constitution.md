@@ -1,9 +1,9 @@
 <!--
 Sync Impact Report
-- Version change: 1.0.0 → 1.1.0 (MINOR)
-- Modified: Restrições Técnicas — adds import of the draw.io JSON export (feature 003); flat
-  `managerId` format no longer listed as out of scope (draw.io arrows are the flat form)
-- Principles: unchanged (I–VII)
+- Version change: 1.1.0 → 2.0.0 (MAJOR: principle II redefined)
+- Modified principles: II. Frontend-Only — "sem persistência" becomes "persistência só local, no browser"
+  (feature 004: várias empresas guardadas entre sessões)
+- Previous: 1.1.0 added the draw.io import to Restrições Técnicas (feature 003)
 - Removed sections: none
 - Templates: plan/spec/tasks templates read the constitution at runtime; no edits needed
 - Deferred TODOs: none
@@ -20,7 +20,9 @@ Sync Impact Report
 
 ### II. Frontend-Only
 
-- A aplicação MUST correr inteira no browser: sem backend, sem autenticação e sem persistência.
+- A aplicação MUST correr inteira no browser: sem backend e sem autenticação.
+- A persistência MUST ser só local, no browser do utilizador (ex.: `localStorage`). Os dados MUST NOT sair do
+  computador, e o que se lê do armazenamento MUST ser validado como qualquer outro input.
 - O JSON entra por upload de ficheiro, por texto colado ou pelo exemplo em `public/examples/`.
 
 ### III. JSON como Fonte Única da Verdade
@@ -76,4 +78,4 @@ Sync Impact Report
 - Os reviews MUST verificar a conformidade. Qualquer complexidade extra MUST ser justificada no plan.
 - Contexto de referência: `docs/handoff.md`.
 
-**Version**: 1.1.0 | **Ratified**: 2026-12-04 | **Last Amended**: 2026-12-04
+**Version**: 2.0.0 | **Ratified**: 2026-12-04 | **Last Amended**: 2026-12-04

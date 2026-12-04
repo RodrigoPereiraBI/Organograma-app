@@ -1,6 +1,30 @@
 <header>
   <h1>Organograma</h1>
   <app-json-loader />
+  @if (store.companies().length) {
+    <div class="company">
+      <select
+        aria-label="Empresa"
+        [title]="store.current() ?? ''"
+        [value]="store.current() ?? ''"
+        (change)="store.switchTo(pick.value)"
+        #pick
+      >
+        @for (c of store.companies(); track c.name) {
+          <option [value]="c.name" [selected]="c.name === store.current()">{{ c.name }}</option>
+        }
+      </select>
+      <button
+        mat-icon-button
+        type="button"
+        aria-label="Remover empresa"
+        title="Remover empresa"
+        (click)="store.remove(store.current()!)"
+      >
+        <mat-icon>delete</mat-icon>
+      </button>
+    </div>
+  }
   <label class="search">
     <mat-icon>search</mat-icon>
     <input

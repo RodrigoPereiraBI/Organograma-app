@@ -1,14 +1,20 @@
-import { computed, Injectable, signal } from '@angular/core';
+import { computed, effect, Injectable, signal, untracked } from '@angular/core';
+import { Company, companyName, readStored, STORAGE_KEY, upsert } from './companies';
 import { buildIndex, filterTree, OrgNode, parseInput, path } from './org';
 
-/** Single source of truth: the loaded JSON. Everything else is derived. */
+/** Single source of truth: the loaded companies. Everything else is derived (spec 004). */
 @Injectable({ providedIn: 'root' })
 export class OrgStore {
-  readonly root = signal<OrgNode | null>(null);
+  readonly companies = signal<Company[]>([]);
+  /** Name of the company on screen; null only when there are none. */
+  readonly current = signal<string | null>(null);
+  readonly root = computed<OrgNode | null>(
+    () => this.companies().find((c) => c.name === this.current())?.root ?? null,
+  );
   readonly selectedId = signal<string | null>(null);
   readonly query = signal('');
   readonly error = signal<string | null>(null);
-  /** Non-blocking notes from the last successful load (e.g. draw.io arrows ignored). */
+  /** Non-blocking notes: last load (e.g. draw.io arrows ignored), storage read/write problems. */
   readonly warnings = signal<string[]>([]);
   /** Detail panel visibility; closing it keeps the selection (FR-027). */
   readonly detailOpen = signal(false);
@@ -33,11 +39,32 @@ export class OrgStore {
 
   readonly selected = computed(() => this.selectedPath().at(-1) ?? null);
 
-  /** Replaces the tree only if text is valid; otherwise sets error and keeps the current tree. */
-  load(text: string): void {
+  constructor() {
+    // Browser-local persistence (constitution v2 II, contracts/storage.md). Stored data is re-validated.
+    const stored = readStored(localStorage.getItem(STORAGE_KEY));
+    this.companies.set(stored.companies);
+    this.current.set(stored.companies[0]?.name ?? null);
+    this.warnings.set(stored.warnings);
+
+    effect(() => {
+      const list = this.companies();
+      try {
+        if (list.length) localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+        else localStorage.removeItem(STORAGE_KEY);
+      } catch {
+        const msg = `Não foi possível guardar "${untracked(this.current)}" neste browser (sem espaço).`;
+        untracked(() => this.warnings.update((w) => [...w, msg]));
+      }
+    });
+  }
+
+  /** Adds (or replaces by name) a company only if text is valid; a failure changes nothing (FR-010). */
+  load(text: string, fileName?: string): void {
     try {
       const { root, warnings } = parseInput(text);
-      this.root.set(root);
+      const name = companyName(fileName, root);
+      this.companies.update((list) => upsert(list, { name, root }));
+      this.current.set(name);
       this.warnings.set(warnings);
       this.selectedId.set(null);
       this.query.set('');
@@ -46,6 +73,27 @@ export class OrgStore {
     } catch (e) {
       this.error.set((e as Error).message);
     }
+  }
+
+  /** Shows another company; keeps the search so it opens already filtered (research R2). */
+  switchTo(name: string): void {
+    if (name === this.current() || !this.companies().some((c) => c.name === name)) return;
+    this.current.set(name);
+    this.selectedId.set(null);
+    this.detailOpen.set(false);
+  }
+
+  /** Removing the company on screen moves to the next one, else the previous, else none. */
+  remove(name: string): void {
+    const list = this.companies();
+    const i = list.findIndex((c) => c.name === name);
+    if (i < 0) return;
+    const rest = list.filter((_, j) => j !== i);
+    this.companies.set(rest);
+    if (this.current() !== name) return;
+    this.current.set(rest[Math.min(i, rest.length - 1)]?.name ?? null);
+    this.selectedId.set(null);
+    this.detailOpen.set(false);
   }
 
   select(id: string): void {

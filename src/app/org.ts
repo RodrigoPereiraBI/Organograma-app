@@ -112,7 +112,7 @@ export function matchInfo(n: OrgNode, q: string): MatchInfo {
   return { name: has(n.name), role: has(n.role), clients: (n.clients ?? []).filter(has) };
 }
 
-const matches = (n: OrgNode, q: string) => {
+export const matches = (n: OrgNode, q: string) => {
   const m = matchInfo(n, q);
   return m.name || m.role || m.clients.length > 0;
 };

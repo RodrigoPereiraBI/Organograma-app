@@ -99,7 +99,10 @@ export class OrgGraph {
     // New tree: rebuild elements, lay out top-down, fit (FR-011/012/016).
     effect(() => {
       const root = this.store.root();
-      if (!root) return;
+      if (!root) {
+        untracked(() => this.cy?.elements().remove()); // last company removed (spec 004)
+        return;
+      }
       untracked(async () => {
         const cy = await this.ensureCy();
         if (this.store.root() !== root) return; // a newer load won the race

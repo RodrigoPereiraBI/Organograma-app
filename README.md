@@ -1,5 +1,16 @@
 # Organograma-app
+
 Aplicação estilo organograma de clientes
+
+## Utilização
+
+- **Carregar uma empresa**: "Ficheiro" (JSON aninhado ou export JSON do draw.io), "Colar JSON" ou "Carregar exemplo".
+  Cada carregamento acrescenta uma empresa; o nome é o do ficheiro sem extensão (sem ficheiro, o da pessoa no topo).
+  Carregar um ficheiro com o mesmo nome substitui essa empresa.
+- **Mudar de empresa**: seletor no topo. O ícone 🗑 ao lado remove a empresa vista.
+- **Pesquisar**: nome, cargo ou cliente. Os resultados de outras empresas aparecem em "Noutras empresas".
+- **Onde ficam os dados**: só neste browser (`localStorage`, chave `orgchart.companies.v1`). Nada sai do computador.
+  Limpar os dados do site no browser apaga as empresas; os ficheiros originais continuam a ser a fonte.
 
 Contexto e decisões: [docs/handoff.md](docs/handoff.md). Constituição: [.specify/memory/constitution.md](.specify/memory/constitution.md).
 

@@ -1,4 +1,5 @@
 import { Component, effect, ElementRef, inject, untracked, viewChild } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { Breadcrumb } from './breadcrumb';
 import { DetailPanel } from './detail-panel';
@@ -9,7 +10,7 @@ import { OrgTree } from './org-tree';
 
 @Component({
   selector: 'app-root',
-  imports: [MatIconModule, JsonLoader, OrgTree, OrgGraph, Breadcrumb, DetailPanel],
+  imports: [MatButtonModule, MatIconModule, JsonLoader, OrgTree, OrgGraph, Breadcrumb, DetailPanel],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
@@ -19,9 +20,9 @@ export class App {
   private timer?: ReturnType<typeof setTimeout>;
 
   constructor() {
-    // A new tree clears the search box (the store already cleared the query).
+    // A load clears the query; mirror that in the box. Switching company keeps it (spec 004 R2).
     effect(() => {
-      this.store.root();
+      if (this.store.query()) return;
       untracked(() => {
         clearTimeout(this.timer);
         this.search().nativeElement.value = '';

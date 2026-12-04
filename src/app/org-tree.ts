@@ -1,6 +1,7 @@
 import {
   afterRenderEffect,
   Component,
+  computed,
   ElementRef,
   inject,
   signal,
@@ -10,6 +11,7 @@ import {
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTree, MatTreeModule } from '@angular/material/tree';
+import { otherMatches } from './companies';
 import { childrenOf, highlight, matchInfo, OrgNode } from './org';
 import { OrgStore } from './org.store';
 
@@ -95,6 +97,18 @@ import { OrgStore } from './org.store';
       <p class="empty">Sem resultados</p>
     } @else {
       <p class="empty">Sem dados disponíveis</p>
+    }
+    @if (others().length) {
+      <section class="others" aria-label="Noutras empresas">
+        <h3>Noutras empresas</h3>
+        @for (m of others(); track m.company + '/' + m.id) {
+          <button type="button" (click)="openOther(m.company, m.id)">
+            <span class="name">{{ m.name }}</span>
+            <span class="role">{{ m.role }}</span>
+            <span class="company">{{ m.company }}</span>
+          </button>
+        }
+      </section>
     }
     <!-- One tooltip for the whole tree, position:fixed (p360-app pattern). -->
     @if (hovered(); as tip) {
@@ -253,6 +267,44 @@ import { OrgStore } from './org.store';
       color: #7e7e7e;
       text-align: center;
     }
+    .others {
+      border-top: 1px solid #e0e0e0;
+      padding: 8px 0;
+    }
+    .others h3 {
+      margin: 0 16px 4px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #7e7e7e;
+    }
+    .others button {
+      display: flex;
+      gap: 6px;
+      align-items: baseline;
+      width: 100%;
+      border: 0;
+      background: none;
+      padding: 4px 16px;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .others button:hover {
+      background: rgba(0, 0, 0, 0.04);
+    }
+    .others .role,
+    .others .company {
+      font-size: 12px;
+      color: #7e7e7e;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .others .company {
+      margin-left: auto;
+      color: #0096ad;
+    }
   `,
 })
 export class OrgTree {
@@ -303,6 +355,16 @@ export class OrgTree {
     const half = 90; // ~half the panel height; keeps it on screen near the edges
     const y = Math.min(Math.max(r.top + r.height / 2, half), innerHeight - half);
     this.hovered.set({ node, x: r.right + 12, y });
+  }
+
+  /** Search hits in the other companies; one click opens the person there (spec 004 US3). */
+  protected readonly others = computed(() =>
+    otherMatches(this.store.companies(), this.store.current(), this.store.query()),
+  );
+
+  protected openOther(company: string, id: string): void {
+    this.store.switchTo(company);
+    this.store.select(id);
   }
 
   protected hl(text: string) {

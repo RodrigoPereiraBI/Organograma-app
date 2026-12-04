@@ -24,7 +24,7 @@ A hierarquia é "orgânica": a profundidade é variável, não há níveis fixos
 | Clientes | São um **atributo** da pessoa (`clients: string[]`), não nós do grafo | A pesquisa fica trivial e o grafo não se enche de folhas. |
 | Formato do JSON | **Aninhado com `children`** | É o mais fácil de escrever à mão. Também se aceita o export JSON do draw.io (caixas e setas), convertido para este formato (feature 003). |
 | Posições no grafo | **Calculadas pelo layout**, nunca guardadas no JSON | O grafo é só de leitura. |
-| Persistência | Nenhuma. O JSON é carregado por ficheiro ou colado. Sem backend. | |
+| Persistência | Só local: as empresas carregadas ficam no `localStorage` do browser (feature 004). Sem backend. | Várias empresas ao mesmo tempo, uma por ficheiro, escolhidas num seletor. |
 
 ## 3. Modelo de dados
 

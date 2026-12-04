@@ -15,6 +15,25 @@ h1 {
   font-weight: 500;
   margin: 8px 0;
 }
+.company {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.company select {
+  max-width: 220px;
+  height: 36px;
+  padding: 0 8px;
+  border: 1px solid #c4c4c4;
+  border-radius: 4px;
+  background: #fff;
+  font: inherit;
+  text-overflow: ellipsis;
+}
+.company select:focus {
+  outline: 0;
+  border-color: #0096ad;
+}
 .search {
   margin-left: auto;
   display: flex;

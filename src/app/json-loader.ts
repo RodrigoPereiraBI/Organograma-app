@@ -90,7 +90,7 @@ export class JsonLoader {
   protected async onFile(input: HTMLInputElement): Promise<void> {
     const f = input.files?.[0];
     if (!f) return;
-    this.store.load(await f.text());
+    this.store.load(await f.text(), f.name);
     input.value = ''; // allow re-selecting the same file
   }
 

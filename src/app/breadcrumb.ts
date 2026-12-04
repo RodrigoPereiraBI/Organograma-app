@@ -11,11 +11,16 @@ import { OrgStore } from './org.store';
         <button
           type="button"
           [class.current]="last"
-          [title]="n.name + ' (' + n.role + ')'"
+          [title]="n.role ? n.name + ' (' + n.role + ')' : n.name"
           (click)="store.select(n.id)"
         >
           <mat-icon aria-hidden="true">{{ n.children?.length ? 'groups' : 'person' }}</mat-icon>
-          <span class="text">{{ n.name }} ({{ n.role }})</span>
+          <span class="text"
+            >{{ n.name }}
+            @if (n.role) {
+              ({{ n.role }})
+            }
+          </span>
         </button>
         @if (!last) {
           <span class="sep" aria-hidden="true">›</span>

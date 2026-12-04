@@ -23,7 +23,7 @@ cada uma com a sua árvore, sem perder as outras quando carrega uma nova.
 - Q: As empresas ficam guardadas entre sessões? → A: sim, só neste browser, até o utilizador as remover
   (exige emendar a constituição, princípio II).
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Carregar várias empresas e mudar entre elas (Priority: P1)
 
@@ -95,7 +95,7 @@ empresa.
 - Avisos do draw.io: dizem respeito ao último carregamento e desaparecem no carregamento seguinte.
 - Muitas empresas (20 ou mais): a lista continua utilizável, com os nomes legíveis.
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
@@ -126,7 +126,7 @@ empresa.
   virtual da feature 003) e as suas pessoas. O nome identifica-a na lista e decide a substituição (FR-003).
 - **Pessoa**: igual às features 001–003. Pertence a exatamente uma empresa.
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 
@@ -135,10 +135,10 @@ empresa.
 - **SC-002**: Com 10 empresas de 200 pessoas cada (2000 pessoas no total), carregar, mudar de empresa e
   pesquisar respondem em menos de 1 segundo.
 - **SC-003**: Em 100% dos casos testados, carregar ou remover uma empresa deixa as outras exatamente iguais.
-- **SC-005**: Depois de recarregar a página, 100% das empresas que estavam carregadas reaparecem, sem as voltar
-  a carregar.
 - **SC-004**: Um resultado de pesquisa noutra empresa leva o utilizador à pessoa, já na hierarquia certa, com
   um clique.
+- **SC-005**: Depois de recarregar a página, 100% das empresas que estavam carregadas reaparecem, sem as voltar
+  a carregar.
 
 ## Assumptions
 
