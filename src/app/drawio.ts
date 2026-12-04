@@ -1,0 +1,109 @@
+import type { OrgNode } from './org';
+
+/** draw.io JSON export (contracts/drawio-json.md, spec 003). Only pages[0].cells is read. */
+export interface DrawioDoc {
+  pages: unknown[];
+}
+
+interface Cell {
+  id?: unknown;
+  type?: unknown;
+  label?: unknown;
+  source?: unknown;
+  target?: unknown;
+}
+
+const CLIENTS = /^clientes\s*:/i;
+
+/** The nested format never has `pages`, so this is unambiguous (research R1). */
+export const isDrawio = (d: unknown): d is DrawioDoc =>
+  typeof d === 'object' && d !== null && Array.isArray((d as { pages?: unknown }).pages);
+
+/** "Name\nRole line(s)\nClientes: A, B" → person. The `html` field is ignored (research R3). */
+export function labelToPerson(id: string, label: unknown): OrgNode {
+  const lines =
+    typeof label === 'string'
+      ? label
+          .split('\n')
+          .map((l) => l.trim())
+          .filter(Boolean)
+      : [];
+  const ci = lines.findIndex((l) => CLIENTS.test(l));
+  const clients =
+    ci < 0
+      ? []
+      : lines
+          .splice(ci, 1)[0]
+          .replace(CLIENTS, '')
+          .split(',')
+          .map((c) => c.trim())
+          .filter(Boolean);
+  if (!lines.length) throw new Error(`Caixa ${id} sem nome.`);
+  const [name, ...role] = lines;
+  return { id, name, role: role.join(' '), ...(clients.length ? { clients } : {}) };
+}
+
+/** Boxes become people, arrows `source → target` mean "source reports to target". */
+export function fromDrawio(doc: DrawioDoc): { root: OrgNode; warnings: string[] } {
+  const warnings: string[] = [];
+  const page = doc.pages[0] as { name?: unknown; cells?: unknown } | undefined;
+  if (!page || !Array.isArray(page.cells))
+    throw new Error('Export do draw.io sem páginas ou células.');
+  if (doc.pages.length > 1) warnings.push(`Só a primeira página ("${page.name ?? ''}") foi usada.`);
+  const cells = page.cells as Cell[];
+
+  // Map keeps box order, so children come out in file order (stable result).
+  const people = new Map<string, OrgNode>();
+  for (const c of cells)
+    if (c?.type === 'node') {
+      const id = typeof c.id === 'string' ? c.id : '';
+      people.set(id, labelToPerson(id, c.label));
+    }
+  if (!people.size) throw new Error('Export do draw.io sem pessoas.');
+  const name = (id: string) => people.get(id)!.name;
+  const end = (v: unknown) => (typeof v === 'string' && people.has(v) ? v : undefined);
+
+  const bossOf = new Map<string, string>();
+  for (const c of cells) {
+    if (c?.type !== 'edge') continue;
+    const s = end(c.source);
+    const t = end(c.target);
+    if (!s || !t) {
+      const known = s ?? t;
+      warnings.push(
+        `Seta ${c.id} sem ligação completa ignorada${known ? ` (ligada a "${name(known)}")` : ''}.`,
+      );
+    } else if (s === t) {
+      warnings.push(`Seta ${c.id} de "${name(s)}" para si próprio ignorada.`);
+    } else {
+      const prev = bossOf.get(s);
+      if (prev && prev !== t)
+        throw new Error(`"${name(s)}" tem mais do que um chefe: "${name(prev)}", "${name(t)}".`);
+      bossOf.set(s, t); // a repeated identical arrow is harmless
+    }
+  }
+
+  // A pure cycle has no root, so its people would vanish silently: error, not warning (R4).
+  // ponytail: O(n·depth²) walk, fine for a few thousand people; memoise checked ids if it grows.
+  for (const id of people.keys()) {
+    const chain: string[] = [];
+    for (let cur: string | undefined = id; cur !== undefined; cur = bossOf.get(cur)) {
+      const i = chain.indexOf(cur);
+      if (i >= 0)
+        throw new Error(`Ciclo na hierarquia: ${[...chain.slice(i), cur].map(name).join(' › ')}.`);
+      chain.push(cur);
+    }
+  }
+
+  const roots: OrgNode[] = [];
+  for (const [id, p] of people) {
+    const b = bossOf.get(id);
+    if (b) (people.get(b)!.children ??= []).push(p);
+    else roots.push(p);
+  }
+  if (roots.length === 1) return { root: roots[0], warnings };
+  warnings.push(
+    `Várias pessoas sem chefe agrupadas em "Organização": ${roots.map((r) => r.name).join(', ')}.`,
+  );
+  return { root: { id: '__org__', name: 'Organização', role: '', children: roots }, warnings };
+}

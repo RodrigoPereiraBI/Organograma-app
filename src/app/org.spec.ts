@@ -1,0 +1,188 @@
+import {
+  buildIndex,
+  countBelow,
+  filterTree,
+  highlight,
+  idsOf,
+  matchInfo,
+  OrgNode,
+  parseOrg,
+  path,
+  toElements,
+  treePositions,
+} from './org';
+
+const SAMPLE: OrgNode = {
+  id: 'ceo',
+  name: 'Ana Silva',
+  role: 'CEO',
+  children: [
+    {
+      id: 'cto',
+      name: 'Rui Costa',
+      role: 'CTO',
+      children: [
+        {
+          id: 'eng1',
+          name: 'Marta Reis',
+          role: 'Engineering Manager',
+          children: [
+            { id: 'dev1', name: 'João Lopes', role: 'Developer' },
+            { id: 'dev2', name: 'Inês Faria', role: 'Developer' },
+          ],
+        },
+      ],
+    },
+    {
+      id: 'cco',
+      name: 'Pedro Neves',
+      role: 'CCO',
+      children: [
+        { id: 'am1', name: 'Sofia Matos', role: 'Account Manager', clients: ['ACME', 'Globex'] },
+        {
+          id: 'am2',
+          name: 'Tiago Pires',
+          role: 'Account Manager',
+          clients: ['Initech'],
+          children: [{ id: 'am3', name: 'Carla Sousa', role: 'Junior AM', clients: ['Umbrella'] }],
+        },
+      ],
+    },
+  ],
+};
+
+const ids = (ns: OrgNode[]) => ns.map((n) => n.id);
+/** Flattens a tree to "parent>child" edges for compact assertions. */
+const edges = (ns: OrgNode[], p = ''): string[] =>
+  ns.flatMap((n) => [...(p ? [`${p}>${n.id}`] : [n.id]), ...edges(n.children ?? [], n.id)]);
+
+describe('buildIndex / path', () => {
+  const idx = buildIndex(SAMPLE);
+  it('walks from root to node', () => {
+    expect(ids(path(idx, 'am3'))).toEqual(['ceo', 'cco', 'am2', 'am3']);
+    expect(ids(path(idx, 'ceo'))).toEqual(['ceo']);
+    expect(path(idx, 'nope')).toEqual([]);
+  });
+  it('root has no parent', () => {
+    expect(idx.parentOf.has('ceo')).toBe(false);
+    expect(idx.byId.size).toBe(9);
+  });
+});
+
+describe('parseOrg', () => {
+  it('accepts the sample', () => {
+    expect(parseOrg(JSON.stringify(SAMPLE)).id).toBe('ceo');
+  });
+  it.each([
+    ['{', /^JSON inválido/],
+    ['', /^JSON inválido/],
+    ['[1,2]', /única raiz/],
+    ['null', /única raiz/],
+    ['{"name":"a","role":"b"}', /Nó em raiz: "id"/],
+    [
+      '{"id":"a","name":"a","role":"b","children":[{"name":"x","role":"y"}]}',
+      /Nó em raiz › 0: "id"/,
+    ],
+    [
+      '{"id":"a","name":"a","role":"b","children":[{"id":"a","name":"x","role":"y"}]}',
+      /id duplicado: "a"/,
+    ],
+    ['{"id":"a","name":1,"role":"b"}', /Nó "a": "name"/],
+    ['{"id":"a","name":"a","role":"b","clients":["x",2]}', /Nó "a": "clients"/],
+    ['{"id":"a","name":"a","role":"b","children":{}}', /Nó "a": "children"/],
+  ])('rejects %s', (text, msg) => {
+    expect(() => parseOrg(text)).toThrow(msg);
+  });
+});
+
+describe('filterTree', () => {
+  it('client on a deep leaf keeps the chain to the CEO and prunes other branches', () => {
+    expect(edges(filterTree([SAMPLE], 'umbrella'))).toEqual([
+      'ceo',
+      'ceo>cco',
+      'cco>am2',
+      'am2>am3',
+    ]);
+  });
+  it('matched node keeps its whole subtree', () => {
+    expect(edges(filterTree([SAMPLE], 'marta'))).toEqual([
+      'ceo',
+      'ceo>cto',
+      'cto>eng1',
+      'eng1>dev1',
+      'eng1>dev2',
+    ]);
+  });
+  it('no match → empty; case-insensitive', () => {
+    expect(filterTree([SAMPLE], 'zzz')).toEqual([]);
+    expect(filterTree([SAMPLE], 'ACME')).toEqual(filterTree([SAMPLE], 'acme'));
+  });
+});
+
+describe('matchInfo / highlight', () => {
+  it('reports which client matched', () => {
+    const am1 = buildIndex(SAMPLE).byId.get('am1')!;
+    expect(matchInfo(am1, 'glo')).toEqual({ name: false, role: false, clients: ['Globex'] });
+  });
+  it('splits text into segments', () => {
+    expect(highlight('Umbrella', 'umb')).toEqual([
+      { text: 'Umb', hit: true },
+      { text: 'rella', hit: false },
+    ]);
+    expect(highlight('aXa', 'a').filter((s) => s.hit).length).toBe(2);
+  });
+});
+
+describe('graph helpers', () => {
+  it('toElements: one node per person, one edge per boss → report, label = name + role', () => {
+    const els = toElements(SAMPLE);
+    const nodes = els.filter((e) => !e.data['source']);
+    const edges = els.filter((e) => e.data['source']);
+    expect(nodes.length).toBe(9);
+    expect(edges.length).toBe(8);
+    expect(edges.some((e) => e.data.id === 'ceo->cco')).toBe(true);
+    expect(nodes.find((n) => n.data.id === 'am1')!.data['label']).toBe(
+      'Sofia Matos\nAccount Manager',
+    );
+  });
+  it('idsOf collects every id in the filtered forest', () => {
+    expect([...idsOf(filterTree([SAMPLE], 'umbrella'))].sort()).toEqual([
+      'am2',
+      'am3',
+      'cco',
+      'ceo',
+    ]);
+  });
+  it('countBelow counts all levels', () => {
+    const idx = buildIndex(SAMPLE);
+    expect(countBelow(SAMPLE)).toBe(8);
+    expect(countBelow(idx.byId.get('am2')!)).toBe(1);
+    expect(countBelow(idx.byId.get('dev1')!)).toBe(0);
+  });
+});
+
+describe('info field', () => {
+  const withInfo = (info: unknown) => JSON.stringify({ id: 'a', name: 'A', role: 'R', info });
+  it('accepts string maps, including empty', () => {
+    expect(parseOrg(withInfo({ Email: 'x' })).info).toEqual({ Email: 'x' });
+    expect(parseOrg(withInfo({})).info).toEqual({});
+  });
+  it.each([[[]], [null], [{ Idade: 3 }], ['texto']])('rejects %j', (info) => {
+    expect(() => parseOrg(withInfo(info))).toThrow(
+      'Nó "a": "info" tem de ter só valores de texto.',
+    );
+  });
+});
+
+describe('treePositions', () => {
+  it('keeps each subtree contiguous and centres bosses over their reports', () => {
+    const p = treePositions(SAMPLE, 10, 1);
+    // leaves left→right: dev1, dev2 (under cto) then am1, am3 (under cco)
+    expect([p['dev1'].x, p['dev2'].x, p['am1'].x, p['am3'].x]).toEqual([0, 10, 20, 30]);
+    expect(p['eng1'].x).toBe(5);
+    expect(p['am2'].x).toBe(30);
+    expect(p['cco'].x).toBe(25);
+    expect(p['ceo']).toEqual({ x: 15, y: 0 });
+    expect(p['am3'].y).toBe(3);
+  });
+});

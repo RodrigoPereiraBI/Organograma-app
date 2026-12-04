@@ -1,10 +1,9 @@
 <!--
 Sync Impact Report
-- Version change: (template) → 1.0.0
-- Principles defined: I. Angular Moderno sem NgRx; II. Frontend-Only; III. JSON como Fonte Única
-  da Verdade; IV. Grafo Só de Leitura; V. Dependências Justificadas; VI. Testes na Lógica Pura;
-  VII. Spec e Plan Antes de Código
-- Added sections: Restrições Técnicas; Fluxo de Trabalho
+- Version change: 1.0.0 → 1.1.0 (MINOR)
+- Modified: Restrições Técnicas — adds import of the draw.io JSON export (feature 003); flat
+  `managerId` format no longer listed as out of scope (draw.io arrows are the flat form)
+- Principles: unchanged (I–VII)
 - Removed sections: none
 - Templates: plan/spec/tasks templates read the constitution at runtime; no edits needed
 - Deferred TODOs: none
@@ -59,7 +58,9 @@ Sync Impact Report
 - O código MUST ser formatado com o Prettier, segundo o `.prettierrc` do repositório.
 - A tree usa `mat-tree` com `childrenAccessor`. `FlatTreeControl` e `MatTreeFlattener`
   (deprecated) MUST NOT ser usados.
-- Fora de âmbito na v1: edição, formato plano `managerId`, virtual scroll e exportação.
+- Formatos de entrada: JSON aninhado (feature 001) e export JSON do draw.io (feature 003), ambos
+  convertidos para a mesma árvore antes de chegar às vistas.
+- Fora de âmbito na v1: edição, virtual scroll e exportação.
 
 ## Fluxo de Trabalho
 
@@ -75,4 +76,4 @@ Sync Impact Report
 - Os reviews MUST verificar a conformidade. Qualquer complexidade extra MUST ser justificada no plan.
 - Contexto de referência: `docs/handoff.md`.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-04 | **Last Amended**: 2026-12-04
+**Version**: 1.1.0 | **Ratified**: 2026-12-04 | **Last Amended**: 2026-12-04

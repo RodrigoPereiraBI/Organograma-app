@@ -22,7 +22,7 @@ A hierarquia é "orgânica": a profundidade é variável, não há níveis fixos
 | Stack | Angular 21 (standalone, signals, zoneless), Angular Material e CDK 21, Cytoscape 3.x, Vitest | É a mesma stack da equipa (p360-app). |
 | Estado | **Um service com signals**, sem NgRx | O estado resume-se ao JSON carregado, ao nó selecionado e à pesquisa. |
 | Clientes | São um **atributo** da pessoa (`clients: string[]`), não nós do grafo | A pesquisa fica trivial e o grafo não se enche de folhas. |
-| Formato do JSON | **Aninhado com `children`** | É o mais fácil de escrever à mão. Um formato plano com `managerId`, se for preciso, converte-se em cerca de 10 linhas. Fora de âmbito por agora. |
+| Formato do JSON | **Aninhado com `children`** | É o mais fácil de escrever à mão. Também se aceita o export JSON do draw.io (caixas e setas), convertido para este formato (feature 003). |
 | Posições no grafo | **Calculadas pelo layout**, nunca guardadas no JSON | O grafo é só de leitura. |
 | Persistência | Nenhuma. O JSON é carregado por ficheiro ou colado. Sem backend. | |
 
@@ -132,11 +132,11 @@ Deixar **um** teste Vitest que cubra: um cliente numa folha profunda mantém a c
 ### 4.6 Layout da página
 - Header com o carregamento de JSON e a pesquisa.
 - Breadcrumb por baixo.
-- Duas vistas: **tabs** "Lista" / "Grafo" (mais simples) ou split com a lista à esquerda e o grafo à direita. Na v1, tabs. O painel de detalhe fica à direita.
+- ~~Tabs "Lista" / "Grafo"~~ **Decidido (2026-12-04, spec 002 FR-022):** três colunas como no p360-app: a árvore na barra lateral à esquerda, sempre visível; o grafo ao centro; e o painel de detalhe à direita.
 
 ## 5. Fora de âmbito (v1)
 
-Backend, autenticação, edição da estrutura, arrastar nós, guardar posições, multi-utilizador, formato plano `managerId`, virtual scroll e exportação.
+Backend, autenticação, edição da estrutura, arrastar nós, guardar posições, multi-utilizador, virtual scroll e exportação.
 
 ## 6. Setup do repositório
 
