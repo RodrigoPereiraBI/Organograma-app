@@ -8,6 +8,7 @@ import {
   OrgNode,
   parseOrg,
   path,
+  infoHref,
   toElements,
   treePositions,
 } from './org';
@@ -134,16 +135,16 @@ describe('matchInfo / highlight', () => {
 });
 
 describe('graph helpers', () => {
-  it('toElements: one node per person, one edge per boss → report, label = name + role', () => {
+  it('toElements: one node per person, one edge per boss → report, card image per node', () => {
     const els = toElements(SAMPLE);
     const nodes = els.filter((e) => !e.data['source']);
     const edges = els.filter((e) => e.data['source']);
     expect(nodes.length).toBe(9);
     expect(edges.length).toBe(8);
     expect(edges.some((e) => e.data.id === 'ceo->cco')).toBe(true);
-    expect(nodes.find((n) => n.data.id === 'am1')!.data['label']).toBe(
-      'Sofia Matos\nAccount Manager',
-    );
+    const img = decodeURIComponent(nodes.find((n) => n.data.id === 'am1')!.data['image']);
+    expect(img).toContain('>Sofia Matos</text>');
+    expect(img).toContain('>Account Manager</text>');
   });
   it('idsOf collects every id in the filtered forest', () => {
     expect([...idsOf(filterTree([SAMPLE], 'umbrella'))].sort()).toEqual([
@@ -184,5 +185,29 @@ describe('treePositions', () => {
     expect(p['cco'].x).toBe(25);
     expect(p['ceo']).toEqual({ x: 15, y: 0 });
     expect(p['am3'].y).toBe(3);
+  });
+  it('stack: reports without a team hang in a column below their boss (FR-030)', () => {
+    const p = treePositions(SAMPLE, 10, 1, true, 4, 0.5);
+    // eng1's reports (dev1, dev2) stack; cco has a mixed team so it stays side by side.
+    expect(p['eng1']).toEqual({ x: 0, y: 2 });
+    expect([p['dev1'], p['dev2']]).toEqual([
+      { x: 4, y: 3 },
+      { x: 4, y: 3.5 },
+    ]);
+    expect(p['am1'].x).toBe(14);
+    expect(p['am2'].x).toBe(24);
+    expect(p['am3']).toEqual({ x: 28, y: 3 });
+    expect(p['cco'].x).toBe(19);
+    expect(p['ceo'].x).toBe(9.5);
+  });
+  it.each([
+    ['ana@empresa.pt', 'mailto:ana@empresa.pt'],
+    ['+351 912 345 678', 'tel:+351912345678'],
+    ['(21) 555-0101', 'tel:215550101'],
+    ['12345', null],
+    ['ana@', null],
+    ['Lisboa', null],
+  ])('infoHref(%s)', (v, href) => {
+    expect(infoHref(v)).toBe(href);
   });
 });

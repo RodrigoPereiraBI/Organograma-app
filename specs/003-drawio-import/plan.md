@@ -34,18 +34,18 @@ app não muda.
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+_GATE: Must pass before Phase 0 research. Re-check after Phase 1 design._
 
-| Princípio | Verificação | Estado |
-|---|---|---|
-| I. Angular moderno sem NgRx | só signals no `OrgStore` (`warnings`) | ✅ |
-| II. Frontend-only | conversão no browser | ✅ |
-| III. JSON como fonte única | o export é convertido uma vez para `root`, e as vistas continuam a derivar de `root`. Uma falha não altera nada | ✅ |
-| IV. Grafo só de leitura | não é afetado | ✅ |
-| V. Dependências justificadas | nenhuma | ✅ |
-| VI. Testes na lógica pura | `drawio.spec.ts` cobre a conversão, os avisos, os erros e o exemplo real | ✅ |
-| VII. Spec e plan antes de código | este plan aguarda aprovação | ✅ |
-| Restrições técnicas: "Fora de âmbito na v1: … formato plano `managerId`" | **viola.** O draw.io é um formato plano | ⚠️ justificado abaixo |
+| Princípio                                                                | Verificação                                                                                                     | Estado                |
+| ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- | --------------------- |
+| I. Angular moderno sem NgRx                                              | só signals no `OrgStore` (`warnings`)                                                                           | ✅                    |
+| II. Frontend-only                                                        | conversão no browser                                                                                            | ✅                    |
+| III. JSON como fonte única                                               | o export é convertido uma vez para `root`, e as vistas continuam a derivar de `root`. Uma falha não altera nada | ✅                    |
+| IV. Grafo só de leitura                                                  | não é afetado                                                                                                   | ✅                    |
+| V. Dependências justificadas                                             | nenhuma                                                                                                         | ✅                    |
+| VI. Testes na lógica pura                                                | `drawio.spec.ts` cobre a conversão, os avisos, os erros e o exemplo real                                        | ✅                    |
+| VII. Spec e plan antes de código                                         | este plan aguarda aprovação                                                                                     | ✅                    |
+| Restrições técnicas: "Fora de âmbito na v1: … formato plano `managerId`" | **viola.** O draw.io é um formato plano                                                                         | ⚠️ justificado abaixo |
 
 **Pós-design**: o mesmo resultado. A violação fica resolvida com a emenda da task T001 (constituição v1.1.0).
 
@@ -79,6 +79,6 @@ fixture grande. `org.ts` só ganha a deteção do formato. Nenhum componente al�
 
 ## Complexity Tracking
 
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
+| Violation                                      | Why Needed                                            | Simpler Alternative Rejected Because                                                                         |
+| ---------------------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | Formato plano (draw.io) dentro do âmbito da v1 | É o formato real em que a equipa mantém o organograma | Converter à mão para o formato aninhado em cada atualização: dá erros e é exatamente o que a app deve evitar |

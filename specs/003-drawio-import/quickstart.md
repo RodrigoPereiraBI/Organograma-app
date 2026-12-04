@@ -16,10 +16,10 @@ npm start
 
 ## Cenários manuais
 
-| # | Passos | Esperado |
-|---|---|---|
-| D1 | Colar o exemplo real e carregar | A árvore aparece com "Organização" no topo e os avisos por baixo dos botões |
-| D2 | Corrigir a seta `e19` (trocar `source` e `target`) e ligar o Sérgio Alves ao CTO; carregar | Raiz Tomás Vieira, sem aviso de raízes. Ficam só os avisos das setas para si próprio e da seta solta |
-| D3 | Pesquisar "Nuno" | Aparecem Nuno Batista e Nuno Pinto, com a cadeia até à raiz |
-| D4 | Carregar a seguir o exemplo da 001 | Os avisos desaparecem e a árvore da 001 aparece |
-| D5 | Colar um export com A → B e B → A | Erro "Ciclo na hierarquia …" e a árvore anterior fica intacta |
+| #   | Passos                                                                                     | Esperado                                                                                             |
+| --- | ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| D1  | Colar o exemplo real e carregar                                                            | A árvore aparece com "Organização" no topo e os avisos por baixo dos botões                          |
+| D2  | Corrigir a seta `e19` (trocar `source` e `target`) e ligar o Sérgio Alves ao CTO; carregar | Raiz Tomás Vieira, sem aviso de raízes. Ficam só os avisos das setas para si próprio e da seta solta |
+| D3  | Pesquisar "Nuno"                                                                           | Aparecem Nuno Batista e Nuno Pinto, com a cadeia até à raiz                                          |
+| D4  | Carregar a seguir o exemplo da 001                                                         | Os avisos desaparecem e a árvore da 001 aparece                                                      |
+| D5  | Colar um export com A → B e B → A                                                          | Erro "Ciclo na hierarquia …" e a árvore anterior fica intacta                                        |

@@ -86,3 +86,31 @@
 - **Clientes no painel com `track $index`**, porque podem repetir-se nomes (aviso NG0956).
 - **Árvore**: o nome não encolhe; o cargo e o cliente encontrado truncam com reticências.
 - **Limite conhecido**: numa organização larga em que os chefes só têm folhas (30 × 16), as folhas ficam todas numa linha e o "Enquadrar" mostra uma faixa fina. Melhoria possível: empilhar na vertical as folhas de um mesmo chefe.
+
+## Revisão do aspeto das caixas (2026-12-04, pedido do utilizador)
+
+- **Problema**: o nome não se destacava do cargo, porque um label de canvas do Cytoscape só tem um estilo.
+- **Decisão**: o interior de cada caixa é uma imagem SVG gerada por `nodeCard` (`src/app/node-card.ts`):
+  - um círculo com as iniciais na cor de destaque;
+  - o nome a 13 px semibold e escuro;
+  - o cargo a 11 px, cinzento, em até 2 linhas com "…".
+
+  A caixa passa a 220×64 e o espaçamento horizontal do layout passa a 250. O texto é escapado (XML) antes de
+  entrar no SVG.
+
+- **Alternativas**: um plugin de labels HTML (mais uma dependência, contra o princípio V); duas linhas com o mesmo
+  estilo (o problema original).
+- **Limite**: as larguras são estimadas pelo número de caracteres (comentário `ponytail:` em `node-card.ts`).
+
+## Vista "Empilhar subordinados" (FR-030, 2026-12-04)
+
+- **Layout**: `treePositions(root, dx, dy, stack)`. Quando todos os subordinados de um chefe não têm equipa
+  (`stacksChildren`), ficam numa coluna desviada 130 px para a direita, um a cada 80 px. O grupo ocupa uma coluna
+  de 380 px em vez de uma por pessoa: 30 chefes × 16 pessoas passam de 480 colunas a 30.
+- **Linhas**: cada linha é um L que desce pelo lado esquerdo do chefe e entra pela esquerda da pessoa. As linhas
+  `taxi` ignoram pontos de saída fixos, por isso cada uma usa `segments`, com um canto calculado no componente
+  (`layoutStacked`).
+- **Preferência**: fica em `localStorage['orgchart.stack']`. Mudar de vista refaz o layout e volta a enquadrar,
+  mantendo a seleção.
+- **Zoom mínimo**: passou de 0.1 para 0.02. Com 0.1, o "Enquadrar" (FR-014) não conseguia mostrar organizações
+  muito largas.

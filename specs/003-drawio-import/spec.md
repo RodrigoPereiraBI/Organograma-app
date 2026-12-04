@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-04
 
-**Status**: Draft
+**Status**: Implementada (2026-12-04)
 
 **Input**: User description: "Este é o tipo de JSON que vamos ter (export do draw.io com cells node/edge). Quero que a aplicação o aceite."
 
@@ -27,7 +27,7 @@ própria, 1 tem só uma ponta, 1 está no sentido contrário, e há 1 pessoa sem
 - Q: De onde vêm os clientes? → A: **default assumido**: de uma linha do label que comece por `Clientes:`,
   com os nomes separados por vírgulas. Revisitar se o draw.io passar a guardá-los noutro sítio (ex.: Edit Data).
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Carregar o export do draw.io (Priority: P1)
 
@@ -95,7 +95,7 @@ ignoradas, uma seta solta ignorada, e duas raízes (Daniel Moura, Sérgio Alves)
 - Raiz virtual: não tem cargo nem clientes. No painel de detalhe e no breadcrumb aparece como
   "Organização".
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
@@ -115,9 +115,18 @@ ignoradas, uma seta solta ignorada, e duas raízes (Daniel Moura, Sérgio Alves)
 - **FR-008**: Com exatamente uma pessoa sem chefe, essa pessoa MUST ser a raiz. Com mais do que uma, MUST ser
   criada uma raiz "Organização" com todas elas, e MUST aparecer um aviso a listá-las.
 - **FR-009**: Os avisos MUST aparecer junto à zona de carregamento, de forma não bloqueante, e MUST ser
-  substituídos a cada carregamento.
+  substituídos a cada carregamento. _(2026-12-04, pedido do utilizador)_: ficam escondidos atrás de um ícone de
+  informação com o número de avisos; a lista abre num popup ao clicar no ícone.
 - **FR-010**: Uma falha de carregamento MUST NOT alterar a árvore que já estava carregada (o mesmo que a
   feature 001, FR-005).
+- **FR-011** _(acrescentado a 2026-12-04, pedido do utilizador)_: Uma linha do label com a forma `Chave: valor`
+  (ex.: `Email: ana@empresa.pt`, `Tel: +351 912 345 678`, `Localização: Lisboa`) MUST passar a um campo de
+  informação da pessoa (o `info` da feature 002), e não fazer parte do cargo. `Clientes:` continua a dar os
+  clientes. A mesma chave repetida junta os valores com ", ". Uma linha com chave mas sem valor é ignorada. Uma
+  linha cujo valor comece por `//` (um URL como `https://…`) não é um campo.
+- **FR-012** _(idem)_: No painel de detalhe, um valor de informação que seja um email MUST abrir o cliente de email,
+  e um telefone (só dígitos, espaços, `+`, `-` e parênteses, com pelo menos 6 dígitos) MUST abrir a aplicação de
+  chamadas. Isto vale para qualquer origem (draw.io ou JSON aninhado).
 
 ### Key Entities
 
@@ -126,7 +135,7 @@ ignoradas, uma seta solta ignorada, e duas raízes (Daniel Moura, Sérgio Alves)
 - **Aviso**: um texto que descreve algo ignorado ou ajustado, válido só para o último carregamento.
 - **Raiz virtual "Organização"**: uma pessoa sintética, criada só quando há várias raízes.
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 

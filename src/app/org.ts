@@ -20,6 +20,7 @@ export interface MatchInfo {
 
 import type { ElementDefinition } from 'cytoscape';
 import { fromDrawio, isDrawio } from './drawio';
+import { nodeCard } from './node-card';
 
 export const childrenOf = (n: OrgNode): OrgNode[] => n.children ?? [];
 
@@ -157,11 +158,11 @@ export function idsOf(nodes: OrgNode[], out = new Set<string>()): Set<string> {
   return out;
 }
 
-/** Cytoscape elements: one node per person (name + role only), one edge per boss → report. */
+/** Cytoscape elements: one node per person (card image: name + role), one edge per boss → report. */
 export function toElements(root: OrgNode): ElementDefinition[] {
   const out: ElementDefinition[] = [];
   const walk = (n: OrgNode) => {
-    out.push({ data: { id: n.id, label: `${n.name}\n${n.role}` } });
+    out.push({ data: { id: n.id, image: nodeCard(n.name, n.role) } });
     for (const c of childrenOf(n)) {
       out.push({ data: { id: `${n.id}->${c.id}`, source: n.id, target: c.id } });
       walk(c);
@@ -171,29 +172,56 @@ export function toElements(root: OrgNode): ElementDefinition[] {
   return out;
 }
 
+/** A boss whose reports have no reports of their own: stacked in a column in the stacked view. */
+export const stacksChildren = (n: OrgNode): boolean => {
+  const kids = childrenOf(n);
+  return kids.length > 0 && kids.every((c) => !childrenOf(c).length);
+};
+
 /**
  * Tidy top-down tree positions: leaves take consecutive columns, a boss sits centred over its
  * reports, so each subtree stays contiguous (breadthfirst interleaved cousins; spec 002 FR-012).
- * ponytail: one column per leaf, very wide orgs get wide; compact (Reingold-Tilford) if it matters.
+ * With `stack`, reports without a team hang in one column below their boss, shifted right by
+ * `indent`, one every `row` (spec 002 FR-030), so a boss of 16 people takes 1 column, not 16.
+ * ponytail: one column per leaf group, very wide orgs get wide; compact (Reingold-Tilford) if it matters.
  */
 export function treePositions(
   root: OrgNode,
-  dx = 200,
+  dx = 250,
   dy = 110,
+  stack = false,
+  indent = 130,
+  row = 80,
 ): Record<string, { x: number; y: number }> {
   const pos: Record<string, { x: number; y: number }> = {};
-  let nextLeaf = 0;
+  let cursor = 0; // x of the next free column
   const place = (n: OrgNode, depth: number): number => {
     const kids = childrenOf(n);
-    const x = kids.length
-      ? (() => {
-          const xs = kids.map((c) => place(c, depth + 1));
-          return (xs[0] + xs[xs.length - 1]) / 2;
-        })()
-      : nextLeaf++ * dx;
-    pos[n.id] = { x, y: depth * dy };
+    const y = depth * dy;
+    let x: number;
+    if (stack && stacksChildren(n)) {
+      x = cursor;
+      kids.forEach((c, i) => (pos[c.id] = { x: x + indent, y: y + dy + i * row }));
+      cursor += dx + indent;
+    } else if (kids.length) {
+      const xs = kids.map((c) => place(c, depth + 1));
+      x = (xs[0] + xs[xs.length - 1]) / 2;
+    } else {
+      x = cursor;
+      cursor += dx;
+    }
+    pos[n.id] = { x, y };
     return x;
   };
   place(root, 0);
   return pos;
+}
+
+/** mailto:/tel: link for an info value that is an email or a phone number, else null (spec 003 FR-012). */
+export function infoHref(value: string): string | null {
+  const v = value.trim();
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return `mailto:${v}`;
+  if (/^[+\d\s()-]+$/.test(v) && (v.match(/\d/g)?.length ?? 0) >= 6)
+    return `tel:${v.replace(/[^\d+]/g, '')}`;
+  return null;
 }

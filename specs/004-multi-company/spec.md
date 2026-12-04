@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-04
 
-**Status**: Draft
+**Status**: Implementada (2026-12-04)
 
 **Input**: User description: "Esta app deve suportar várias árvores ao mesmo tempo; cada árvore representa uma empresa cuja hierarquia quero ter"
 

@@ -30,16 +30,24 @@ import { OrgStore } from './org.store';
           </button>
         </div>
       </details>
+      @if (store.warnings().length) {
+        <details class="warn">
+          <summary
+            [attr.aria-label]="store.warnings().length + ' avisos do carregamento'"
+            title="Avisos do carregamento"
+          >
+            <mat-icon>info</mat-icon><span class="count">{{ store.warnings().length }}</span>
+          </summary>
+          <ul class="warnings" role="status">
+            @for (w of store.warnings(); track $index) {
+              <li>{{ w }}</li>
+            }
+          </ul>
+        </details>
+      }
     </div>
     @if (store.error(); as err) {
       <p class="error" role="alert">{{ err }}</p>
-    }
-    @if (store.warnings().length) {
-      <ul class="warnings" role="status">
-        @for (w of store.warnings(); track $index) {
-          <li>{{ w }}</li>
-        }
-      </ul>
     }
   `,
   styles: `
@@ -76,10 +84,32 @@ import { OrgStore } from './org.store';
       margin: 4px 0 0;
       font-size: 13px;
     }
-    .warnings {
+    .warn summary {
+      display: flex;
+      align-items: center;
+      gap: 2px;
       color: #8a5a00;
-      margin: 4px 0 0;
-      padding-left: 18px;
+      list-style: none;
+    }
+    .warn summary::-webkit-details-marker {
+      display: none;
+    }
+    .count {
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .warnings {
+      position: absolute;
+      z-index: 10;
+      top: 44px;
+      margin: 0;
+      padding: 8px 12px 8px 28px;
+      width: 480px;
+      background: #fff;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.14);
+      color: #8a5a00;
       font-size: 12px;
     }
   `,

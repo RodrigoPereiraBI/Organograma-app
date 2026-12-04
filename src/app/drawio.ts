@@ -19,7 +19,13 @@ const CLIENTS = /^clientes\s*:/i;
 export const isDrawio = (d: unknown): d is DrawioDoc =>
   typeof d === 'object' && d !== null && Array.isArray((d as { pages?: unknown }).pages);
 
-/** "Name\nRole line(s)\nClientes: A, B" → person. The `html` field is ignored (research R3). */
+/** "Key: value" label line; a URL ("https://…") is not a field (spec 003 FR-011). */
+const FIELD = /^([^:]{1,30}?)\s*:\s*(.*)$/;
+
+/**
+ * "Name\nRole line(s)\nClientes: A, B\nEmail: x@y" → person. `Clientes:` gives clients, any other
+ * `Key: value` line goes to `info`, the rest is the role. The `html` field is ignored (research R3).
+ */
 export function labelToPerson(id: string, label: unknown): OrgNode {
   const lines =
     typeof label === 'string'
@@ -28,19 +34,30 @@ export function labelToPerson(id: string, label: unknown): OrgNode {
           .map((l) => l.trim())
           .filter(Boolean)
       : [];
-  const ci = lines.findIndex((l) => CLIENTS.test(l));
-  const clients =
-    ci < 0
-      ? []
-      : lines
-          .splice(ci, 1)[0]
-          .replace(CLIENTS, '')
+  const rest: string[] = [];
+  const clients: string[] = [];
+  const info: Record<string, string> = {};
+  for (const l of lines) {
+    const m = FIELD.exec(l);
+    if (!m || m[2].startsWith('//')) rest.push(l);
+    else if (CLIENTS.test(l))
+      clients.push(
+        ...m[2]
           .split(',')
           .map((c) => c.trim())
-          .filter(Boolean);
-  if (!lines.length) throw new Error(`Caixa ${id} sem nome.`);
-  const [name, ...role] = lines;
-  return { id, name, role: role.join(' '), ...(clients.length ? { clients } : {}) };
+          .filter(Boolean),
+      );
+    else if (m[2]) info[m[1]] = info[m[1]] ? `${info[m[1]]}, ${m[2]}` : m[2];
+  }
+  if (!rest.length) throw new Error(`Caixa ${id} sem nome.`);
+  const [name, ...role] = rest;
+  return {
+    id,
+    name,
+    role: role.join(' '),
+    ...(clients.length ? { clients } : {}),
+    ...(Object.keys(info).length ? { info } : {}),
+  };
 }
 
 /** Boxes become people, arrows `source → target` mean "source reports to target". */

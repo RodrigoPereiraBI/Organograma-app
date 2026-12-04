@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-04
 
-**Status**: Draft
+**Status**: Implementada (2026-12-04)
 
 **Input**: User description: "001-org-tree-search: carregar e validar o JSON da estrutura da empresa, construir o índice, tree, pesquisa de pessoas e clientes, breadcrumb e painel de detalhe (docs/handoff.md, secções 3 e 4.1–4.4)"
 

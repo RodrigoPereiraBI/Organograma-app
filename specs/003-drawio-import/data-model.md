@@ -2,14 +2,14 @@
 
 ## DrawioDoc (input)
 
-| Campo | Tipo | Regra |
-|---|---|---|
-| `pages` | lista | obrigatório (é o que identifica o formato). Usa-se só `pages[0]` |
-| `pages[0].cells` | lista | obrigatório |
-| `cell.type` | `"node" \| "edge" \| outro` | outros tipos são ignorados |
-| `cell.id` | string | obrigatório em caixas |
-| `cell.label` | string | obrigatório em caixas, com uma linha não vazia (o nome) |
-| `cell.source` / `cell.target` | string | numa seta, ambos têm de ser ids de caixas e diferentes entre si; senão a seta é ignorada com aviso |
+| Campo                         | Tipo                        | Regra                                                                                              |
+| ----------------------------- | --------------------------- | -------------------------------------------------------------------------------------------------- |
+| `pages`                       | lista                       | obrigatório (é o que identifica o formato). Usa-se só `pages[0]`                                   |
+| `pages[0].cells`              | lista                       | obrigatório                                                                                        |
+| `cell.type`                   | `"node" \| "edge" \| outro` | outros tipos são ignorados                                                                         |
+| `cell.id`                     | string                      | obrigatório em caixas                                                                              |
+| `cell.label`                  | string                      | obrigatório em caixas, com uma linha não vazia (o nome)                                            |
+| `cell.source` / `cell.target` | string                      | numa seta, ambos têm de ser ids de caixas e diferentes entre si; senão a seta é ignorada com aviso |
 
 ## Saída: `{ root: OrgNode, warnings: string[] }`
 
@@ -18,6 +18,6 @@
 
 ## Estado (OrgStore), diferença face à 001
 
-| Signal | Tipo | Notas |
-|---|---|---|
+| Signal     | Tipo       | Notas                                                                                                               |
+| ---------- | ---------- | ------------------------------------------------------------------------------------------------------------------- |
 | `warnings` | `string[]` | Num carregamento com sucesso, recebe os avisos desse carregamento (lista vazia se não houver). Numa falha, não muda |

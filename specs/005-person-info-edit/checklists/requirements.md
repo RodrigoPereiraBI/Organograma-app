@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
+- [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -31,6 +31,6 @@
 
 ## Notes
 
-- 2 perguntas por responder: o que acontece ao recarregar o ficheiro de origem (US3/FR-010) e se há exportação
-  (US4).
+- Perguntas resolvidas em 2026-12-04: a informação mantém-se ao recarregar o ficheiro (FR-010) e há exportação
+  JSON (FR-013/014).
 - Exige emendar a constituição (Restrições Técnicas: "edição" e "exportação" fora de âmbito).

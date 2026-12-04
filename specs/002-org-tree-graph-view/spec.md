@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-04
 
-**Status**: Draft
+**Status**: Implementada (2026-12-04)
 
 **Input**: User description: "quero definir a visualização da arvore e do diagrama em cytoscape, a intenção é ter uma arvore como a que esta presente em C:\repos\p360_is\ready\apps\p360-app"
 
@@ -259,6 +259,11 @@ texto `Nome (Cargo)`, separado do seguinte por ›. Textos longos são cortados 
   critério do FR-005) e o texto `Nome (Cargo)`, com o separador › entre itens.
 - **FR-025**: Itens com texto longo MUST ser cortados com reticências, com o texto completo
   disponível ao passar o rato.
+- **FR-030** _(acrescentado a 2026-12-04, pedido do utilizador)_: O diagrama MUST ter um botão "Empilhar
+  subordinados", que liga e desliga uma vista. Nessa vista, as pessoas sem equipa de um mesmo chefe ficam numa
+  coluna vertical por baixo dele, ligadas por uma linha lateral, em vez de lado a lado. Os chefes com equipas
+  continuam lado a lado. Por omissão a vista está desligada; a escolha fica guardada neste browser. Mudar de vista
+  volta a enquadrar o diagrama e mantém a seleção.
 
 ### Key Entities
 

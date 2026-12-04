@@ -91,6 +91,27 @@ describe('draw.io import — US1', () => {
     expect(labelToPerson('x', 'Ana')).toEqual({ id: 'x', name: 'Ana', role: '' });
   });
 
+  it('Key: value lines become info; URLs and empty values do not (FR-011)', () => {
+    const label = [
+      'Ana Silva',
+      'Head of',
+      'Sales',
+      'Email: ana@empresa.pt',
+      'Tel : +351 912 345 678',
+      'Email: ana.silva@grupo.pt',
+      'Notas:',
+      'Clientes: ACME',
+      'https://intranet/ana',
+    ].join('\n');
+    expect(labelToPerson('x', label)).toEqual({
+      id: 'x',
+      name: 'Ana Silva',
+      role: 'Head of Sales https://intranet/ana',
+      clients: ['ACME'],
+      info: { Email: 'ana@empresa.pt, ana.silva@grupo.pt', Tel: '+351 912 345 678' },
+    });
+  });
+
   it('parseInput routes both formats', () => {
     const nested = parseInput('{"id":"a","name":"A","role":"R"}');
     expect(nested).toEqual({ root: { id: 'a', name: 'A', role: 'R' }, warnings: [] });

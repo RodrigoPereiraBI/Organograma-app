@@ -1,7 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { countBelow } from './org';
+import { countBelow, infoHref } from './org';
 import { OrgStore } from './org.store';
 
 @Component({
@@ -67,7 +67,13 @@ import { OrgStore } from './org.store';
         <dl>
           @for (kv of info(); track kv[0]) {
             <dt>{{ kv[0] }}</dt>
-            <dd>{{ kv[1] }}</dd>
+            <dd>
+              @if (href(kv[1]); as h) {
+                <a [href]="h">{{ kv[1] }}</a>
+              } @else {
+                {{ kv[1] }}
+              }
+            </dd>
           }
         </dl>
       }
@@ -100,7 +106,11 @@ import { OrgStore } from './org.store';
       margin: 0;
     }
     ul {
-      padding-left: 18px;
+      padding-left: 0;
+      list-style: none;
+    }
+    li + li {
+      margin-top: 2px;
     }
     dt {
       font-size: 12px;
@@ -124,6 +134,9 @@ import { OrgStore } from './org.store';
       font: inherit;
       text-align: left;
     }
+    dd a {
+      color: #0096ad;
+    }
     .link:hover {
       text-decoration: underline;
     }
@@ -139,5 +152,6 @@ export class DetailPanel {
     const n = this.store.selected();
     return n ? countBelow(n) : 0;
   });
+  protected readonly href = infoHref;
   protected readonly info = computed(() => Object.entries(this.store.selected()?.info ?? {}));
 }
