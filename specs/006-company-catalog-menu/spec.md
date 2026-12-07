@@ -18,6 +18,14 @@ O utilizador quer outra coisa: um conjunto de empresas que já vem com a aplica�
 e um menu onde as encontra e abre num instante, sem procurar ficheiros. Hoje só existe uma empresa de exemplo;
 as outras serão acrescentadas mais tarde, sem mudar a forma de as escolher.
 
+## Clarifications
+
+### Session 2026-12-07
+
+- Q: "On the go" quer dizer usar a aplicação no telemóvel? → A: sim, mas nesta feature só o menu de empresas
+  tem de funcionar bem com toque e em ecrãs pequenos; a aplicação toda no telemóvel fica para uma feature
+  seguinte (007).
+
 ## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Abrir uma empresa pré-definida a partir do menu (Priority: P1)
@@ -91,6 +99,8 @@ utilizador, e as pré-definidas continuam lá.
 - A lista de empresas pré-definidas não está disponível (ex.: falha ao obter a lista): a aplicação continua a
   funcionar com as empresas carregadas pelo utilizador e com o carregamento de ficheiros, e avisa.
 - Nenhuma empresa pré-definida e nenhuma carregada: aparece o estado vazio de hoje, com o carregamento de ficheiro.
+- Ecrã pequeno (ex.: 375px de largura): o menu abre, filtra e escolhe com toque, sem sair do ecrã; o resto da
+  página pode continuar a não caber (feature seguinte).
 - Nomes longos: o nome completo fica legível no menu (quebra de linha ou tooltip), sem empurrar o resto do topo.
 - 100 ou mais empresas: o menu continua a abrir e a filtrar sem demora visível.
 - Abrir de novo a empresa que já está a ser vista: o menu fecha e nada muda (a seleção mantém-se).
@@ -110,9 +120,9 @@ utilizador, e as pré-definidas continuam lá.
 - **FR-006**: Escolher uma empresa no menu MUST torná-la a empresa vista e fechar o menu. Uma empresa do catálogo
   só é obtida quando é escolhida pela primeira vez.
 - **FR-007**: O menu MUST poder ser usado só com o teclado e MUST ter nomes acessíveis para leitores de ecrã.
-- **FR-008**: O menu MUST ser usável com toque em ecrãs pequenos: alvos de toque com tamanho confortável e
-  lista com scroll. [NEEDS CLARIFICATION: "on the go" quer dizer usar a aplicação no telemóvel? Se sim, o resto
-  da aplicação (árvore, diagrama, detalhe) também tem de se adaptar a ecrãs pequenos, ou só o menu?]
+- **FR-008**: O menu MUST ser usável com toque em ecrãs pequenos: alvos de toque com tamanho confortável,
+  lista com scroll e sem transbordar a largura do ecrã. Adaptar o resto da aplicação (árvore, diagrama, detalhe,
+  topo) a ecrãs pequenos está fora do âmbito desta feature (fica para uma feature seguinte).
 - **FR-009**: As empresas do catálogo MUST NOT poder ser removidas. As carregadas pelo utilizador continuam a
   poder ser removidas (feature 004).
 - **FR-010**: Uma empresa carregada pelo utilizador com o mesmo nome de uma do catálogo MUST sobrepor-se a ela
@@ -155,6 +165,8 @@ utilizador, e as pré-definidas continuam lá.
   e de texto colado continua igual.
 - Os dados do catálogo ficam visíveis a quem tiver acesso à aplicação; o catálogo não deve ter dados que não
   possam ser vistos por todos os utilizadores.
+- Fora de âmbito: a disposição da aplicação inteira em ecrãs pequenos (árvore, diagrama, detalhe, topo); fica
+  para uma feature seguinte, que pode reutilizar este menu.
 - O botão "exemplo" atual deixa de ser necessário, porque a empresa de exemplo passa a estar no catálogo.
 - Provavelmente exige uma emenda PATCH/MINOR à constituição (princípio II enumera as entradas de JSON: upload,
   texto colado e exemplo; passa a incluir o catálogo).

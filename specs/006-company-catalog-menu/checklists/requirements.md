@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
+- [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -31,4 +31,5 @@
 
 ## Notes
 
-- 1 marker aberto: FR-008 (âmbito mobile de "on the go"). Resolver antes de `/speckit-plan`.
+- FR-008 resolvido (2026-12-07): só o menu é pensado para toque/ecrãs pequenos; a app toda no telemóvel fica para a 007.
+- Todos os itens passam; pronto para `/speckit-plan`.
