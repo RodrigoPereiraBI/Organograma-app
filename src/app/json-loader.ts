@@ -7,16 +7,19 @@ import { OrgStore } from './org.store';
   selector: 'app-json-loader',
   imports: [MatButtonModule, MatIconModule],
   template: `
-    <div class="row">
+    <div class="relative flex items-center gap-2">
       <button mat-stroked-button type="button" (click)="file.click()">
         <mat-icon>upload_file</mat-icon> Ficheiro
       </button>
       <input #file type="file" accept=".json,application/json" hidden (change)="onFile(file)" />
       <button mat-stroked-button type="button" (click)="loadSample()">Carregar exemplo</button>
       <details #paste>
-        <summary>Colar JSON</summary>
-        <div class="paste">
+        <summary class="cursor-pointer px-2">Colar JSON</summary>
+        <div
+          class="absolute top-11 z-10 flex w-[420px] flex-col gap-2 rounded-lg border border-[#e0e0e0] bg-white p-2 shadow-[0_4px_16px_rgba(0,0,0,0.14)]"
+        >
           <textarea
+            class="text-[12px] [font-family:monospace]"
             #text
             rows="8"
             placeholder='{ "id": "ceo", "name": "...", "role": "CEO" }'
@@ -31,14 +34,19 @@ import { OrgStore } from './org.store';
         </div>
       </details>
       @if (store.warnings().length) {
-        <details class="warn">
+        <details>
           <summary
+            class="flex cursor-pointer items-center [list-style:none] gap-0.5 px-2 text-[#8a5a00] [&::-webkit-details-marker]:hidden"
             [attr.aria-label]="store.warnings().length + ' avisos do carregamento'"
             title="Avisos do carregamento"
           >
-            <mat-icon>info</mat-icon><span class="count">{{ store.warnings().length }}</span>
+            <mat-icon>info</mat-icon
+            ><span class="text-[12px] font-semibold">{{ store.warnings().length }}</span>
           </summary>
-          <ul class="warnings" role="status">
+          <ul
+            class="absolute top-11 z-10 m-0 w-[480px] rounded-lg border border-[#e0e0e0] bg-white py-2 pr-3 pl-7 text-[12px] text-[#8a5a00] shadow-[0_4px_16px_rgba(0,0,0,0.14)]"
+            role="status"
+          >
             @for (w of store.warnings(); track $index) {
               <li>{{ w }}</li>
             }
@@ -47,70 +55,7 @@ import { OrgStore } from './org.store';
       }
     </div>
     @if (store.error(); as err) {
-      <p class="error" role="alert">{{ err }}</p>
-    }
-  `,
-  styles: `
-    .row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      position: relative;
-    }
-    summary {
-      cursor: pointer;
-      padding: 0 8px;
-    }
-    .paste {
-      position: absolute;
-      z-index: 10;
-      top: 44px;
-      background: #fff;
-      padding: 8px;
-      border: 1px solid #e0e0e0;
-      border-radius: 8px;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.14);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      width: 420px;
-    }
-    textarea {
-      font-family: monospace;
-      font-size: 12px;
-    }
-    .error {
-      color: #c62828;
-      margin: 4px 0 0;
-      font-size: 13px;
-    }
-    .warn summary {
-      display: flex;
-      align-items: center;
-      gap: 2px;
-      color: #8a5a00;
-      list-style: none;
-    }
-    .warn summary::-webkit-details-marker {
-      display: none;
-    }
-    .count {
-      font-size: 12px;
-      font-weight: 600;
-    }
-    .warnings {
-      position: absolute;
-      z-index: 10;
-      top: 44px;
-      margin: 0;
-      padding: 8px 12px 8px 28px;
-      width: 480px;
-      background: #fff;
-      border: 1px solid #e0e0e0;
-      border-radius: 8px;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.14);
-      color: #8a5a00;
-      font-size: 12px;
+      <p class="mx-0 mt-1 mb-0 text-[13px] text-[#c62828]" role="alert">{{ err }}</p>
     }
   `,
 })

@@ -23,7 +23,7 @@ idempotência do export (FR-014) são as partes de maior risco.
 
 ## Phase 1: Setup
 
-- [ ] T001 [P] Emendar .specify/memory/constitution.md para a **v2.1.0** (MINOR):
+- [ ] T001 [P] Emendar .specify/memory/constitution.md para a **v2.2.0** (MINOR):
   - em "Restrições Técnicas", passa a estar no âmbito a edição da informação das pessoas (contactos, clientes e
     campos livres) e a exportação JSON (feature 005);
   - continuam fora de âmbito a edição da hierarquia, de nomes e de cargos, e o virtual scroll;

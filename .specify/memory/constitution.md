@@ -1,12 +1,12 @@
 <!--
 Sync Impact Report
-- Version change: 1.1.0 → 2.0.0 (MAJOR: principle II redefined)
-- Modified principles: II. Frontend-Only — "sem persistência" becomes "persistência só local, no browser"
-  (feature 004: várias empresas guardadas entre sessões)
-- Previous: 1.1.0 added the draw.io import to Restrições Técnicas (feature 003)
+- Version change: 2.0.0 → 2.1.0 (MINOR: new styling rule in Restrições Técnicas)
+- Added: Tailwind CSS v4 to the stack; styles MUST use Tailwind utilities first, component/global CSS only
+  where Tailwind cannot do it (preflight off, to keep Angular Material intact)
+- Previous: 2.0.0 redefined principle II (persistência só local, feature 004)
 - Removed sections: none
 - Templates: plan/spec/tasks templates read the constitution at runtime; no edits needed
-- Deferred TODOs: none
+- Deferred TODOs: existing component styles are not migrated by this amendment; they move to Tailwind when touched
 -->
 # Orgchart Constitution
 
@@ -56,7 +56,12 @@ Sync Impact Report
 
 ## Restrições Técnicas
 
-- Stack: Angular 21, Angular Material e CDK 21, Cytoscape 3.x e Vitest.
+- Stack: Angular 21, Angular Material e CDK 21, Cytoscape 3.x, Tailwind CSS 4 e Vitest.
+- Os estilos MUST usar maioritariamente as classes utilitárias do Tailwind, nos templates. CSS próprio (no
+  componente ou em `styles.css`) só é usado quando o Tailwind não o permite (ex.: estilos do Cytoscape,
+  overrides do Angular Material, seletores que o Tailwind não cobre) e MUST ter um comentário a dizer porquê.
+  O preflight do Tailwind fica desligado para não alterar o Angular Material. Os estilos atuais passam para
+  Tailwind quando o componente for alterado.
 - O código MUST ser formatado com o Prettier, segundo o `.prettierrc` do repositório.
 - A tree usa `mat-tree` com `childrenAccessor`. `FlatTreeControl` e `MatTreeFlattener`
   (deprecated) MUST NOT ser usados.
@@ -78,4 +83,4 @@ Sync Impact Report
 - Os reviews MUST verificar a conformidade. Qualquer complexidade extra MUST ser justificada no plan.
 - Contexto de referência: `docs/handoff.md`.
 
-**Version**: 2.0.0 | **Ratified**: 2026-12-04 | **Last Amended**: 2026-12-04
+**Version**: 2.1.0 | **Ratified**: 2026-12-04 | **Last Amended**: 2026-12-07

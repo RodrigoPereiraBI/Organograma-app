@@ -12,7 +12,7 @@ import { OrgTree } from './org-tree';
   selector: 'app-root',
   imports: [MatButtonModule, MatIconModule, JsonLoader, OrgTree, OrgGraph, Breadcrumb, DetailPanel],
   templateUrl: './app.html',
-  styleUrl: './app.css',
+  host: { class: 'flex h-screen flex-col' },
 })
 export class App {
   protected readonly store = inject(OrgStore);

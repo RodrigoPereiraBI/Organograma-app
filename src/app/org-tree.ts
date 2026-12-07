@@ -18,6 +18,7 @@ import { OrgStore } from './org.store';
 @Component({
   selector: 'app-org-tree',
   imports: [MatTreeModule, MatButtonModule, MatIconModule],
+  host: { class: 'block' },
   template: `
     @if (store.filtered().length) {
       <mat-tree
@@ -44,10 +45,12 @@ import { OrgStore } from './org.store';
               <mat-icon>{{ tree()?.isExpanded(node) ? 'expand_more' : 'chevron_right' }}</mat-icon>
             </button>
           } @else {
-            <span class="toggle-spacer"></span>
+            <span
+              class="inline-flex h-[30px] w-[30px] shrink-0 items-center justify-center p-0"
+            ></span>
           }
           <span
-            class="content"
+            class="flex min-w-0 cursor-pointer items-center gap-1.5 outline-none"
             tabindex="-1"
             [attr.aria-describedby]="hovered()?.node === node ? 'tree-node-tooltip' : null"
             (click)="store.select(node.id)"
@@ -57,33 +60,41 @@ import { OrgStore } from './org.store';
             (focusout)="hovered.set(null)"
           >
             <mat-icon class="node-icon">{{ node.children?.length ? 'groups' : 'person' }}</mat-icon>
-            <span class="name">
+            <span class="max-w-full shrink-0 min-w-0 overflow-hidden text-ellipsis">
               @for (s of hl(node.name); track $index) {
                 @if (s.hit) {
-                  <mark>{{ s.text }}</mark>
+                  <mark class="bg-[#ffe082] p-0">{{ s.text }}</mark>
                 } @else {
                   {{ s.text }}
                 }
               }
             </span>
-            <span class="role">
+            <span
+              class="min-w-0 overflow-hidden text-ellipsis shrink whitespace-nowrap text-[#7e7e7e] text-[13px]"
+            >
               @for (s of hl(node.role); track $index) {
                 @if (s.hit) {
-                  <mark>{{ s.text }}</mark>
+                  <mark class="bg-[#ffe082] p-0">{{ s.text }}</mark>
                 } @else {
                   {{ s.text }}
                 }
               }
             </span>
             @if (node.clients?.length) {
-              <span class="badge" [title]="node.clients.join(', ')">{{ node.clients.length }}</span>
+              <span
+                class="shrink-0 rounded-[10px] bg-[#0096ad] px-[7px] text-[12px] leading-[18px] text-white"
+                [title]="node.clients.join(', ')"
+                >{{ node.clients.length }}</span
+              >
             }
             @for (c of matchedClients(node); track c) {
-              <span class="client-hit">
+              <span
+                class="min-w-0 shrink overflow-hidden rounded-[4px] bg-[#f1f1f1] px-1.5 text-[12px] text-ellipsis whitespace-nowrap text-[#444]"
+              >
                 cliente:
                 @for (s of hl(c); track $index) {
                   @if (s.hit) {
-                    <mark>{{ s.text }}</mark>
+                    <mark class="bg-[#ffe082] p-0">{{ s.text }}</mark>
                   } @else {
                     {{ s.text }}
                   }
@@ -94,18 +105,29 @@ import { OrgStore } from './org.store';
         </mat-tree-node>
       </mat-tree>
     } @else if (store.query()) {
-      <p class="empty">Sem resultados</p>
+      <p class="px-4 py-6 text-center text-[#7e7e7e]">Sem resultados</p>
     } @else {
-      <p class="empty">Sem dados disponíveis</p>
+      <p class="px-4 py-6 text-center text-[#7e7e7e]">Sem dados disponíveis</p>
     }
     @if (others().length) {
-      <section class="others" aria-label="Noutras empresas">
-        <h3>Noutras empresas</h3>
+      <section class="border-t border-[#e0e0e0] py-2" aria-label="Noutras empresas">
+        <h3 class="mx-4 mt-0 mb-1 text-[12px] font-bold text-[#7e7e7e]">Noutras empresas</h3>
         @for (m of others(); track m.company + '/' + m.id) {
-          <button type="button" (click)="openOther(m.company, m.id)">
-            <span class="name">{{ m.name }}</span>
-            <span class="role">{{ m.role }}</span>
-            <span class="company">{{ m.company }}</span>
+          <button
+            class="flex w-full cursor-pointer items-baseline gap-1.5 overflow-hidden border-0 bg-transparent px-4 py-1 text-left whitespace-nowrap [font:inherit] hover:bg-[rgba(0,0,0,0.04)]"
+            type="button"
+            (click)="openOther(m.company, m.id)"
+          >
+            <span class="max-w-full shrink-0 min-w-0 overflow-hidden text-ellipsis">{{
+              m.name
+            }}</span>
+            <span
+              class="min-w-0 overflow-hidden text-ellipsis shrink whitespace-nowrap text-[#7e7e7e] text-[12px]"
+              >{{ m.role }}</span
+            >
+            <span class="ml-auto overflow-hidden text-[12px] text-ellipsis text-[#0096ad]">{{
+              m.company
+            }}</span>
           </button>
         }
       </section>
@@ -113,27 +135,36 @@ import { OrgStore } from './org.store';
     <!-- One tooltip for the whole tree, position:fixed (p360-app pattern). -->
     @if (hovered(); as tip) {
       <div
-        class="node-info-panel"
+        class="pointer-events-none fixed z-[2000] max-w-[280px] min-w-[200px] -translate-y-1/2 rounded-lg border border-[#e0e0e0] bg-white px-[14px] py-3 text-[#0d0d0d] shadow-[0_4px_16px_rgba(0,0,0,0.14)] before:absolute before:top-1/2 before:-left-[7px] before:h-3 before:w-3 before:-translate-y-1/2 before:rotate-45 before:border-b before:border-l before:border-[#e0e0e0] before:bg-white before:content-['']"
         role="tooltip"
         id="tree-node-tooltip"
         [style.top.px]="tip.y"
         [style.left.px]="tip.x"
       >
-        <p class="node-info-title">Nome</p>
-        <p class="node-info-desc">{{ tip.node.name }}</p>
-        <p class="node-info-title">Cargo</p>
-        <p class="node-info-desc">{{ tip.node.role }}</p>
-        <p class="node-info-title">Clientes</p>
-        <p class="node-info-desc">
+        <p class="m-0 text-[14px] font-bold">Nome</p>
+        <p
+          class="mx-0 mt-0 mb-1.5 text-[13px] leading-[1.4] whitespace-normal text-[#7e7e7e] [word-break:break-word]"
+        >
+          {{ tip.node.name }}
+        </p>
+        <p class="m-0 text-[14px] font-bold">Cargo</p>
+        <p
+          class="mx-0 mt-0 mb-1.5 text-[13px] leading-[1.4] whitespace-normal text-[#7e7e7e] [word-break:break-word]"
+        >
+          {{ tip.node.role }}
+        </p>
+        <p class="m-0 text-[14px] font-bold">Clientes</p>
+        <p
+          class="mx-0 mt-0 mb-1.5 text-[13px] leading-[1.4] whitespace-normal text-[#7e7e7e] [word-break:break-word]"
+        >
           {{ tip.node.clients?.join(', ') || 'Sem clientes' }}
         </p>
       </div>
     }
   `,
+  // Material overrides only: mat-tree, mat-tree-node, mat-icon and mat-icon-button have their own
+  // unlayered styles, which win over Tailwind utilities.
   styles: `
-    :host {
-      display: block;
-    }
     mat-tree {
       background: transparent;
     }
@@ -156,8 +187,7 @@ import { OrgStore } from './org.store';
       background: rgba(0, 0, 0, 0.08);
       box-shadow: inset 3px 0 0 #0096ad;
     }
-    button[mat-icon-button],
-    .toggle-spacer {
+    button[mat-icon-button] {
       width: 30px;
       height: 30px;
       padding: 0;
@@ -166,144 +196,9 @@ import { OrgStore } from './org.store';
       align-items: center;
       justify-content: center;
     }
-    .content {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      cursor: pointer;
-      min-width: 0;
-      outline: none;
-    }
-    .name,
-    .role {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      min-width: 0;
-    }
-    /* the name stays readable: role and the client hint give way first */
-    .name {
-      flex-shrink: 0;
-      max-width: 100%;
-    }
-    .role,
-    .client-hit {
-      flex-shrink: 1;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      min-width: 0;
-    }
-    .badge,
     .node-icon {
       flex-shrink: 0;
-    }
-    .node-icon {
       color: #555;
-    }
-    .role {
-      color: #7e7e7e;
-      font-size: 13px;
-    }
-    .badge {
-      background: #0096ad;
-      color: #fff;
-      border-radius: 10px;
-      padding: 0 7px;
-      font-size: 12px;
-      line-height: 18px;
-    }
-    .client-hit {
-      font-size: 12px;
-      color: #444;
-      background: #f1f1f1;
-      border-radius: 4px;
-      padding: 0 6px;
-    }
-    mark {
-      background: #ffe082;
-      padding: 0;
-    }
-    .node-info-panel {
-      position: fixed;
-      transform: translateY(-50%);
-      min-width: 200px;
-      max-width: 280px;
-      background: #fff;
-      border: 1px solid #e0e0e0;
-      border-radius: 8px;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.14);
-      padding: 12px 14px;
-      z-index: 2000;
-      color: #0d0d0d;
-      pointer-events: none;
-    }
-    .node-info-panel::before {
-      content: '';
-      position: absolute;
-      top: 50%;
-      left: -7px;
-      transform: translateY(-50%) rotate(45deg);
-      width: 12px;
-      height: 12px;
-      background: #fff;
-      border-left: 1px solid #e0e0e0;
-      border-bottom: 1px solid #e0e0e0;
-    }
-    .node-info-title {
-      font-size: 14px;
-      font-weight: 700;
-      margin: 0;
-    }
-    .node-info-desc {
-      font-size: 13px;
-      line-height: 1.4;
-      margin: 0 0 6px;
-      color: #7e7e7e;
-      white-space: normal;
-      word-break: break-word;
-    }
-    .empty {
-      padding: 24px 16px;
-      color: #7e7e7e;
-      text-align: center;
-    }
-    .others {
-      border-top: 1px solid #e0e0e0;
-      padding: 8px 0;
-    }
-    .others h3 {
-      margin: 0 16px 4px;
-      font-size: 12px;
-      font-weight: 700;
-      color: #7e7e7e;
-    }
-    .others button {
-      display: flex;
-      gap: 6px;
-      align-items: baseline;
-      width: 100%;
-      border: 0;
-      background: none;
-      padding: 4px 16px;
-      font: inherit;
-      text-align: left;
-      cursor: pointer;
-      white-space: nowrap;
-      overflow: hidden;
-    }
-    .others button:hover {
-      background: rgba(0, 0, 0, 0.04);
-    }
-    .others .role,
-    .others .company {
-      font-size: 12px;
-      color: #7e7e7e;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .others .company {
-      margin-left: auto;
-      color: #0096ad;
     }
   `,
 })

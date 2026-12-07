@@ -60,7 +60,7 @@ quando muda a base ou as alterações.
 | VII. Spec e plan antes de código | este plan aguarda aprovação | ✅ |
 | Restrições técnicas: "fora de âmbito na v1: edição, … exportação" | **viola** (FR-001 a FR-006 e FR-013) | ⚠️ justificado abaixo |
 
-**Pós-design**: o mesmo resultado. A emenda da task T001 passa a constituição para a v2.1.0 (MINOR, porque muda
+**Pós-design**: o mesmo resultado. A emenda da task T001 passa a constituição para a v2.2.0 (MINOR, porque muda
 uma restrição sem redefinir princípios):
 - deixa de estar fora de âmbito a edição da **informação** das pessoas (contactos, clientes e campos livres) e a
   exportação JSON;

@@ -1,9 +1,10 @@
-<header>
-  <h1>Organograma</h1>
+<header class="flex items-start gap-4 border-b border-[#e0e0e0] px-4 py-2">
+  <h1 class="mx-0 my-2 text-[18px] font-medium">Organograma</h1>
   <app-json-loader />
   @if (store.companies().length) {
-    <div class="company">
+    <div class="flex items-center gap-1">
       <select
+        class="h-9 max-w-[220px] rounded-[4px] border border-[#c4c4c4] bg-white px-2 text-ellipsis [font:inherit] focus:border-[#0096ad] focus:outline-none"
         aria-label="Empresa"
         [title]="store.current() ?? ''"
         [value]="store.current() ?? ''"
@@ -25,10 +26,13 @@
       </button>
     </div>
   }
-  <label class="search">
+  <label
+    class="ml-auto flex h-7 items-center gap-1 rounded-[4px] border border-[#c4c4c4] px-2 py-1 focus-within:border-[#0096ad]"
+  >
     <mat-icon>search</mat-icon>
     <input
       #search
+      class="w-[260px] border-0 outline-none [font:inherit]"
       type="search"
       placeholder="Pesquisar pessoa, cargo ou cliente"
       aria-label="Pesquisar"
@@ -37,11 +41,17 @@
     />
   </label>
 </header>
-<app-breadcrumb />
-<main>
-  <aside class="tree"><app-org-tree /></aside>
-  <section class="graph"><app-org-graph /></section>
+<app-breadcrumb class="border-b border-[#e0e0e0] bg-[#fafafa]" />
+<main class="flex min-h-0 flex-1">
+  <aside
+    class="w-[360px] min-w-[200px] max-w-[70vw] shrink-0 resize-x overflow-auto border-r border-[#e0e0e0]"
+  >
+    <app-org-tree />
+  </aside>
+  <section class="relative min-w-0 flex-1"><app-org-graph /></section>
   @if (store.detailOpen()) {
-    <section class="detail"><app-detail-panel /></section>
+    <section class="w-[320px] shrink-0 overflow-auto border-l border-[#e0e0e0]">
+      <app-detail-panel />
+    </section>
   }
 </main>

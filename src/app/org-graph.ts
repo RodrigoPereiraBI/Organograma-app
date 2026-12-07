@@ -72,10 +72,11 @@ const STACK_KEY = 'orgchart.stack';
 @Component({
   selector: 'app-org-graph',
   imports: [MatButtonModule, MatIconModule],
+  host: { class: 'relative block h-full' },
   template: `
     <div #cy class="cy"></div>
     @if (store.root()) {
-      <div class="tools">
+      <div class="absolute top-2 right-2 flex gap-2">
         <button
           mat-stroked-button
           type="button"
@@ -91,27 +92,17 @@ const STACK_KEY = 'orgchart.stack';
       </div>
     }
   `,
+  // Not Tailwind: Cytoscape injects an unlayered "position: relative" on its container, and
+  // mat-stroked-button sets its own unlayered background and colour; both win over utilities.
   styles: `
-    :host {
-      display: block;
-      position: relative;
-      height: 100%;
-    }
     .cy {
       position: absolute;
       inset: 0;
     }
-    .tools {
-      position: absolute;
-      top: 8px;
-      right: 8px;
-      display: flex;
-      gap: 8px;
-    }
-    .tools button {
+    button {
       background: #fff;
     }
-    .tools button.on {
+    button.on {
       background: #e6f5f7;
       color: #0096ad;
     }
