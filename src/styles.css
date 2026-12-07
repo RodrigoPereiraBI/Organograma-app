@@ -1,3 +1,8 @@
+/* Tailwind without preflight: its reset would restyle Angular Material and the existing components. */
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
+
 html,
 body {
   height: 100%;
