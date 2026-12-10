@@ -3,6 +3,7 @@ import {
   countBelow,
   emailWarnings,
   filterTree,
+  prune,
   highlight,
   idsOf,
   matchInfo,
@@ -97,6 +98,22 @@ describe('parseOrg', () => {
     ['{"id":"a","name":"a","role":"b","children":{}}', /Nó "a": "children"/],
   ])('rejects %s', (text, msg) => {
     expect(() => parseOrg(text)).toThrow(msg);
+  });
+});
+
+describe('prune (spec 011 R1)', () => {
+  const isAm = (n: OrgNode) => n.role === 'Account Manager';
+  it('keeps matches and their ancestors, not their reports', () => {
+    expect(edges(prune([SAMPLE], isAm))).toEqual(['ceo', 'ceo>cco', 'cco>am1', 'cco>am2']);
+  });
+  it('a deep match keeps the whole chain; nothing matching gives []', () => {
+    expect(edges(prune([SAMPLE], (n) => n.id === 'dev2'))).toEqual([
+      'ceo',
+      'ceo>cto',
+      'cto>eng1',
+      'eng1>dev2',
+    ]);
+    expect(prune([SAMPLE], () => false)).toEqual([]);
   });
 });
 

@@ -156,7 +156,8 @@ export class OrgGraph {
           fit: true,
           padding: 30,
         }).run();
-        this.applySelection(false);
+        // Centre the selection: a search result from another company is selected before this rebuild (spec 010 R1).
+        this.applySelection(!!this.store.selectedId());
         this.applyFilter();
       });
     });
@@ -182,6 +183,7 @@ export class OrgGraph {
     effect(() => {
       this.store.filtered();
       this.store.query();
+      this.store.filtersActive();
       untracked(() => this.applyFilter());
     });
   }
@@ -261,7 +263,7 @@ export class OrgGraph {
     const cy = this.cy;
     if (!cy) return;
     cy.elements().removeClass('faded');
-    if (!this.store.query()) return;
+    if (!this.store.query() && !this.store.filtersActive()) return;
     const keep = idsOf(this.store.filtered());
     cy.nodes()
       .filter((n) => !keep.has(n.id()))

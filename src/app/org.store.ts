@@ -2,14 +2,20 @@ import { computed, effect, Injectable, signal, untracked } from '@angular/core';
 import {
   Company,
   companyName,
-  filterGroups,
+  companyPasses,
+  filterPeople,
+  Filters,
+  filtersActive,
   groupByCategory,
+  NO_FILTERS,
+  personPasses,
+  pruneFilters,
   readStored,
   STORAGE_KEY,
   upsert,
 } from './companies';
 import { applyEdits, CompanyEdits, diffFields, PersonFields } from './edits';
-import { buildIndex, filterTree, OrgNode, parseInput, path, TitleBy } from './org';
+import { buildIndex, filterTree, OrgNode, parseInput, path, prune, TitleBy } from './org';
 
 /** The edit action open in the left panel (spec 008, research R5). */
 export interface Editing {
@@ -21,6 +27,8 @@ const UNSAVED = 'Há uma edição por guardar. Continuar?';
 
 /** Single source of truth: the loaded companies. Everything else is derived (spec 004). */
 const TITLE_KEY = 'orgchart.title';
+const SCOPE_KEY = 'orgchart.scope';
+export type SearchScope = 'all' | 'current';
 
 @Injectable({ providedIn: 'root' })
 export class OrgStore {
@@ -47,14 +55,36 @@ export class OrgStore {
   readonly allWarnings = computed(() => [...this.warnings(), ...this.editWarnings()]);
   readonly editing = signal<Editing | null>(null);
 
-  /** Category key picked in the company menu; null = all (spec 007). Not saved. */
-  readonly categoryFilter = signal<string | null>(null);
+  /** Filter criteria as picked (spec 011); session only. Read activeFilters, which drops stale values (R4). */
+  readonly filters = signal<Filters>(NO_FILTERS);
+  readonly activeFilters = computed(() => pruneFilters(this.filters(), this.companies()));
+  readonly filtersActive = computed(() => filtersActive(this.activeFilters()));
+  /** Diagram or the cross-company list (spec 011 FR-005). Not saved. */
+  readonly view = signal<'graph' | 'list'>('graph');
 
   /** Node title: name or role (spec 009); remembered in this browser, not part of the data. */
   readonly titleBy = signal<TitleBy>(localStorage.getItem(TITLE_KEY) === 'role' ? 'role' : 'name');
+  /** Search in every company or only the one on screen (spec 010 FR-002); remembered in this browser. */
+  readonly searchScope = signal<SearchScope>(
+    localStorage.getItem(SCOPE_KEY) === 'current' ? 'current' : 'all',
+  );
   readonly groups = computed(() => groupByCategory(this.companies()));
   readonly hasCategories = computed(() => this.groups().some((g) => g.label !== null));
-  readonly visibleGroups = computed(() => filterGroups(this.groups(), this.categoryFilter()));
+  /** Company menu: only the chosen categories, but the company on screen always stays (spec 011 R3). */
+  readonly visibleGroups = computed(() => {
+    const only = { ...NO_FILTERS, categories: this.activeFilters().categories };
+    return this.groups()
+      .map((g) => ({
+        ...g,
+        companies: g.companies.filter((c) => c.name === this.current() || companyPasses(c, only)),
+      }))
+      .filter((g) => g.companies.length);
+  });
+
+  /** The filtered set across every company (FR-008): the list, "Noutras empresas", later the export. */
+  readonly people = computed(() =>
+    filterPeople(this.companies(), this.activeFilters(), this.query()),
+  );
 
   readonly index = computed(() => {
     const r = this.root();
@@ -65,7 +95,11 @@ export class OrgStore {
     const r = this.root();
     if (!r) return [];
     const q = this.query();
-    return q ? filterTree([r], q) : [r];
+    const f = this.activeFilters();
+    if (!filtersActive(f)) return q ? filterTree([r], q) : [r];
+    // Filters: matches and their bosses only, no reports (spec 011 R1).
+    const c = this.company();
+    return c && companyPasses(c, f) ? prune([r], (n) => personPasses(n, f, q)) : [];
   });
 
   readonly selectedPath = computed(() => {
@@ -83,6 +117,7 @@ export class OrgStore {
     this.current.set(stored.companies[0]?.name ?? null);
     this.warnings.set(stored.warnings);
     effect(() => localStorage.setItem(TITLE_KEY, this.titleBy()));
+    effect(() => localStorage.setItem(SCOPE_KEY, this.searchScope()));
 
     effect(() => {
       const list = this.companies();
@@ -106,6 +141,7 @@ export class OrgStore {
       this.warnings.set(warnings);
       this.selectedId.set(null);
       this.query.set('');
+      this.filters.set(NO_FILTERS); // a new file is shown unfiltered (spec 011 R4)
       this.error.set(null);
       this.detailOpen.set(false);
       this.editing.set(null);
@@ -123,6 +159,20 @@ export class OrgStore {
     this.detailOpen.set(false);
   }
 
+  /**
+   * Opens a search result (spec 010 R3): a person (with id) keeps the search; a company (no id) clears
+   * selection and search. Filters stay: the company on screen is always in the menu (spec 011 R3).
+   */
+  openResult(company: string, id?: string): void {
+    this.switchTo(company);
+    if (this.current() !== company) return; // cancelled: unsaved edit kept
+    if (id) return this.select(id);
+    if (!this.leaveEdit()) return;
+    this.selectedId.set(null);
+    this.detailOpen.set(false);
+    this.setQuery('');
+  }
+
   /** Removing the company on screen moves to the next one, else the previous, else none. */
   remove(name: string): void {
     const list = this.companies();
@@ -136,12 +186,13 @@ export class OrgStore {
     this.detailOpen.set(false);
   }
 
-  /** Filters the company menu; if the company on screen is filtered away, shows the first one left. */
-  setCategoryFilter(key: string | null): void {
-    this.categoryFilter.set(key);
-    const visible = this.visibleGroups().flatMap((g) => g.companies);
-    if (!visible.some((c) => c.name === this.current()) && visible[0])
-      this.switchTo(visible[0].name);
+  patchFilters(p: Partial<Filters>): void {
+    this.filters.update((f) => ({ ...f, ...p }));
+  }
+
+  /** "Limpar filtros" (FR-009): criteria only, the search stays. */
+  clearFilters(): void {
+    this.filters.set(NO_FILTERS);
   }
 
   /** True if nothing is being edited, or the user agrees to drop it (research R8). */

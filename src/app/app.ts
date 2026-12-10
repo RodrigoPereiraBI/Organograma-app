@@ -1,24 +1,47 @@
-import { Component, effect, ElementRef, inject, untracked, viewChild } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import {
+  Component,
+  computed,
+  effect,
+  ElementRef,
+  inject,
+  untracked,
+  viewChild,
+} from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatIconModule } from '@angular/material/icon';
 import { Breadcrumb } from './breadcrumb';
 import { categoryKey, categoryOf } from './companies';
+
+type PickField = 'companies' | 'categories';
 import { exportJson } from './edits';
 import { DetailPanel } from './detail-panel';
 import { JsonLoader } from './json-loader';
 import { OrgStore } from './org.store';
 import { OrgGraph } from './org-graph';
 import { OrgTree } from './org-tree';
+import { PeopleList } from './people-list';
 
 @Component({
   selector: 'app-root',
-  imports: [MatButtonModule, MatIconModule, JsonLoader, OrgTree, OrgGraph, Breadcrumb, DetailPanel],
+  imports: [
+    MatButtonModule,
+    MatButtonToggleModule,
+    MatIconModule,
+    NgTemplateOutlet,
+    JsonLoader,
+    OrgTree,
+    OrgGraph,
+    PeopleList,
+    Breadcrumb,
+    DetailPanel,
+  ],
   templateUrl: './app.html',
   host: { class: 'flex h-screen flex-col' },
 })
 export class App {
   protected readonly store = inject(OrgStore);
-  protected readonly key = categoryKey;
   private readonly search = viewChild.required<ElementRef<HTMLInputElement>>('search');
   private timer?: ReturnType<typeof setTimeout>;
 
@@ -53,6 +76,37 @@ export class App {
 
   protected discard(): void {
     if (confirm('Descartar todas as edições desta organização?')) this.store.discardEdits();
+  }
+
+  /** Options of the Organização / Categoria pick lists (spec 011 FR-001); '' = "Sem categoria". */
+  protected readonly companyOptions = computed(() =>
+    this.store.companies().map((c) => ({ value: c.name, label: c.name })),
+  );
+  protected readonly categoryOptions = computed(() =>
+    this.store.groups().map((g) => ({
+      value: g.label === null ? '' : categoryKey(g.label),
+      label: g.label ?? 'Sem categoria',
+    })),
+  );
+
+  protected isPicked(field: PickField, value: string): boolean {
+    return this.store.activeFilters()[field].includes(value);
+  }
+
+  protected toggle(field: PickField, value: string): void {
+    const now = this.store.activeFilters()[field];
+    this.store.patchFilters({
+      [field]: now.includes(value) ? now.filter((v) => v !== value) : [...now, value],
+    });
+  }
+
+  /** "Organização", one picked value, or "N escolhidas". */
+  protected summaryOf(label: string, field: PickField): string {
+    const picked = this.store.activeFilters()[field];
+    const opts = field === 'companies' ? this.companyOptions() : this.categoryOptions();
+    if (!picked.length) return label;
+    if (picked.length > 1) return `${label}: ${picked.length}`;
+    return opts.find((o) => o.value === picked[0])?.label ?? label;
   }
 
   /** 250 ms debounce (FR-015). */

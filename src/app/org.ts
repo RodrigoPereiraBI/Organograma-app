@@ -151,6 +151,14 @@ export function filterTree(nodes: OrgNode[], q: string, ancestorMatched = false)
   });
 }
 
+/** Keeps the nodes that pass and their ancestors; other subtrees go, reports included (spec 011 R1). */
+export function prune(nodes: OrgNode[], pred: (n: OrgNode) => boolean): OrgNode[] {
+  return nodes.flatMap((n) => {
+    const children = prune(childrenOf(n), pred);
+    return pred(n) || children.length ? [{ ...n, children }] : [];
+  });
+}
+
 /** Splits text into hit / non-hit segments for safe rendering (no innerHTML). */
 export function highlight(text: string, q: string): { text: string; hit: boolean }[] {
   if (!q) return [{ text, hit: false }];

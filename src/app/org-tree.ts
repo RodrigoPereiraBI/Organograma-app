@@ -11,7 +11,7 @@ import {
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTree, MatTreeModule } from '@angular/material/tree';
-import { otherMatches } from './companies';
+import { companyMatches } from './companies';
 import { childrenOf, highlight, matchInfo, OrgNode, titleOf } from './org';
 import { OrgStore } from './org.store';
 
@@ -104,10 +104,33 @@ import { OrgStore } from './org.store';
           </span>
         </mat-tree-node>
       </mat-tree>
+    } @else if (store.filtersActive()) {
+      <p class="px-4 py-6 text-center text-[#7e7e7e]">Nenhuma pessoa corresponde aos filtros</p>
     } @else if (store.query()) {
-      <p class="px-4 py-6 text-center text-[#7e7e7e]">Sem resultados</p>
+      <p class="px-4 py-6 text-center text-[#7e7e7e]">
+        {{
+          others().length || companyHits().length
+            ? 'Sem resultados nesta empresa'
+            : 'Sem resultados'
+        }}
+      </p>
     } @else {
       <p class="px-4 py-6 text-center text-[#7e7e7e]">Sem dados disponíveis</p>
+    }
+    @if (companyHits().length) {
+      <section class="border-t border-[#e0e0e0] py-2" aria-label="Empresas">
+        <h3 class="mx-4 mt-0 mb-1 text-[12px] font-bold text-[#7e7e7e]">Empresas</h3>
+        @for (name of companyHits(); track name) {
+          <button
+            class="flex w-full cursor-pointer items-center gap-1.5 overflow-hidden border-0 bg-transparent px-4 py-1 text-left whitespace-nowrap [font:inherit] hover:bg-[rgba(0,0,0,0.04)]"
+            type="button"
+            (click)="store.openResult(name)"
+          >
+            <mat-icon class="node-icon">business</mat-icon>
+            <span class="min-w-0 overflow-hidden text-ellipsis">{{ name }}</span>
+          </button>
+        }
+      </section>
     }
     @if (others().length) {
       <section class="border-t border-[#e0e0e0] py-2" aria-label="Noutras empresas">
@@ -116,7 +139,7 @@ import { OrgStore } from './org.store';
           <button
             class="flex w-full cursor-pointer items-baseline gap-1.5 overflow-hidden border-0 bg-transparent px-4 py-1 text-left whitespace-nowrap [font:inherit] hover:bg-[rgba(0,0,0,0.04)]"
             type="button"
-            (click)="openOther(m.company, m.id)"
+            (click)="store.openResult(m.company, m.id)"
           >
             <span class="max-w-full shrink-0 min-w-0 overflow-hidden text-ellipsis">{{
               m.name
@@ -129,6 +152,9 @@ import { OrgStore } from './org.store';
               m.company
             }}</span>
           </button>
+        }
+        @if (moreOthers()) {
+          <p class="mx-4 my-1 text-[12px] text-[#7e7e7e]">Há mais resultados; refine a pesquisa.</p>
         }
       </section>
     }
@@ -216,7 +242,7 @@ export class OrgTree {
       const q = this.store.query();
       const tree = this.tree();
       if (!tree || !data.length) return;
-      if (q) {
+      if (q || this.store.filtersActive()) {
         tree.expandAll();
       } else {
         tree.collapseAll();
@@ -252,15 +278,26 @@ export class OrgTree {
     this.hovered.set({ node, x: r.right + 12, y });
   }
 
-  /** Search hits in the other companies; one click opens the person there (spec 004 US3). */
-  protected readonly others = computed(() =>
-    otherMatches(this.store.companies(), this.store.current(), this.store.query()),
-  );
+  private readonly global = computed(() => this.store.searchScope() === 'all');
 
-  protected openOther(company: string, id: string): void {
-    this.store.switchTo(company);
-    this.store.select(id);
-  }
+  /** Search hits in the other companies, filters applied, max 50 shown (spec 010, 011 R2). */
+  private readonly otherHits = computed(() =>
+    this.global() && this.store.query()
+      ? this.store
+          .people()
+          .filter((p) => p.company !== this.store.current())
+          .slice(0, 51)
+      : [],
+  );
+  protected readonly others = computed(() => this.otherHits().slice(0, 50));
+  protected readonly moreOthers = computed(() => this.otherHits().length > 50);
+
+  /** Companies whose name matches; one click opens it (spec 010 FR-008). */
+  protected readonly companyHits = computed(() =>
+    this.global()
+      ? companyMatches(this.store.companies(), this.store.query(), this.store.activeFilters())
+      : [],
+  );
 
   /** Bold title and grey sub follow the Nome/Cargo toggle (spec 009 FR-006). */
   protected title(n: OrgNode) {

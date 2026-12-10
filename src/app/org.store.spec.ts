@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { STORAGE_KEY } from './companies';
 import { exportJson } from './edits';
+import { OrgNode } from './org';
 import { OrgStore } from './org.store';
 
 const json = (name: string) => JSON.stringify({ id: 'ceo', name, role: 'CEO' });
@@ -78,23 +79,24 @@ describe('OrgStore — companies (spec 004)', () => {
   });
 });
 
-describe('OrgStore — category filter (spec 007)', () => {
+describe('OrgStore — category menu (spec 007, 011 R3)', () => {
   beforeEach(() => localStorage.clear());
   const withCat = (name: string, category?: string) =>
     JSON.stringify({ id: 'ceo', name, role: 'CEO', ...(category ? { category } : {}) });
 
-  it('filtering away the company on screen switches to the first one left', () => {
+  it('the menu shows the chosen categories but keeps the company on screen; no switch', () => {
     const s = fresh();
     s.load(withCat('A', 'Banca'), 'a.json');
     s.load(withCat('B', 'banca'), 'b.json');
     s.load(withCat('C'), 'c.json');
+    s.patchFilters({ categories: ['banca'] });
     expect(s.current()).toBe('c');
-    s.setCategoryFilter('banca');
-    expect(s.current()).toBe('a');
+    expect(s.visibleGroups().map((g) => [g.label, g.companies.map((c) => c.name)])).toEqual([
+      ['Banca', ['a', 'b']],
+      [null, ['c']],
+    ]);
+    s.switchTo('a');
     expect(s.visibleGroups().map((g) => g.label)).toEqual(['Banca']);
-    s.setCategoryFilter(null);
-    expect(s.visibleGroups().map((g) => g.label)).toEqual(['Banca', null]);
-    expect(s.current()).toBe('a');
   });
 });
 
@@ -176,5 +178,156 @@ describe('OrgStore — title preference (spec 009)', () => {
     expect(fresh().titleBy()).toBe('role');
     localStorage.setItem('orgchart.title', 'x');
     expect(fresh().titleBy()).toBe('name');
+  });
+});
+
+describe('OrgStore — search results and scope (spec 010)', () => {
+  beforeEach(() => localStorage.clear());
+  const two = (s: OrgStore) => {
+    s.load(JSON.stringify({ id: 'ceo', name: 'Ana', role: 'CEO', category: 'Banca' }), 'a.json');
+    s.load(
+      JSON.stringify({
+        id: 'ceo',
+        name: 'Rui',
+        role: 'CEO',
+        children: [{ id: 'x', name: 'Sérgio', role: 'CFO' }],
+      }),
+      'b.json',
+    );
+  };
+
+  it('openResult opens the company and selects the person; the search stays', () => {
+    const s = fresh();
+    two(s);
+    s.switchTo('a');
+    s.setQuery('sérgio');
+    s.openResult('b', 'x');
+    expect(s.current()).toBe('b');
+    expect(s.selectedId()).toBe('x');
+    expect(s.query()).toBe('sérgio');
+  });
+
+  it('opening a result keeps the filters (spec 011 R3)', () => {
+    const s = fresh();
+    two(s);
+    s.patchFilters({ categories: ['banca'] });
+    s.openResult('b', 'x');
+    expect(s.filters().categories).toEqual(['banca']);
+    expect(s.current()).toBe('b');
+  });
+
+  it('a company result opens it with no selection and an empty search', () => {
+    const s = fresh();
+    two(s);
+    s.select('x');
+    s.setQuery('a');
+    s.openResult('a');
+    expect(s.current()).toBe('a');
+    expect(s.selectedId()).toBeNull();
+    expect(s.query()).toBe('');
+  });
+
+  it('a cancelled switch (unsaved edit) changes nothing', () => {
+    const s = fresh();
+    two(s);
+    s.switchTo('a');
+    s.select('ceo');
+    s.editing.set({ kind: 'edit', id: 'ceo' });
+    vi.spyOn(window, 'confirm').mockReturnValue(false);
+    s.openResult('b', 'ceo');
+    expect(s.current()).toBe('a');
+    expect(s.selectedId()).toBe('ceo');
+    vi.restoreAllMocks();
+  });
+
+  it('scope starts on all, is remembered, and ignores junk', () => {
+    const s = fresh();
+    expect(s.searchScope()).toBe('all');
+    s.searchScope.set('current');
+    TestBed.tick();
+    expect(fresh().searchScope()).toBe('current');
+    localStorage.setItem('orgchart.scope', 'x');
+    expect(fresh().searchScope()).toBe('all');
+  });
+});
+
+describe('OrgStore — filters (spec 011)', () => {
+  beforeEach(() => localStorage.clear());
+  const org = (name: string, category: string | undefined, kids: object[]) =>
+    JSON.stringify({
+      id: 'ceo',
+      name,
+      role: 'CEO',
+      ...(category ? { category } : {}),
+      children: kids,
+    });
+  const three = (s: OrgStore) => {
+    s.load(
+      org('Ana', 'Banca', [
+        {
+          id: 'd1',
+          name: 'Rui',
+          role: 'Diretor TI',
+          children: [{ id: 'e1', name: 'Eva', role: 'Dev' }],
+        },
+        { id: 'o1', name: 'Zé', role: 'Ops' },
+      ]),
+      'a.json',
+    );
+    s.load(org('Rita', 'Banca', [{ id: 'd2', name: 'Sara', role: 'Diretora' }]), 'b.json');
+    s.load(org('Nuno', 'Telecom', [{ id: 'd3', name: 'Tó', role: 'Diretor' }]), 'c.json');
+    s.switchTo('a');
+  };
+  const ids = (ns: OrgNode[]): string[] => ns.flatMap((n) => [n.id, ...ids(n.children ?? [])]);
+
+  it('filtered: matches and their bosses, no reports; without filters, as before', () => {
+    const s = fresh();
+    three(s);
+    expect(ids(s.filtered())).toEqual(['ceo', 'd1', 'e1', 'o1']);
+    s.patchFilters({ role: 'diretor' });
+    expect(ids(s.filtered())).toEqual(['ceo', 'd1']);
+  });
+
+  it('filtered: the company on screen filtered out gives []; with a search, both must match', () => {
+    const s = fresh();
+    three(s);
+    s.patchFilters({ categories: ['telecom'] });
+    expect(s.filtered()).toEqual([]);
+    s.patchFilters({ categories: [], role: 'diretor' });
+    s.setQuery('eva');
+    expect(s.filtered()).toEqual([]);
+    s.setQuery('rui');
+    expect(ids(s.filtered())).toEqual(['ceo', 'd1']);
+  });
+
+  it('people: category + role across companies; company only lists all of it', () => {
+    const s = fresh();
+    three(s);
+    s.patchFilters({ role: 'diret', categories: ['banca'] });
+    expect(s.people().map((p) => p.company + '/' + p.id)).toEqual(['a/d1', 'b/d2']);
+    s.patchFilters({ role: '', categories: [], companies: ['c'] });
+    expect(s.people().map((p) => p.name)).toEqual(['Nuno', 'Tó']);
+  });
+
+  it('switching company keeps the filters; loading a file clears them; a removed company drops out', () => {
+    const s = fresh();
+    three(s);
+    s.patchFilters({ role: 'dir', companies: ['b', 'c'] });
+    s.switchTo('b');
+    expect(s.filters().role).toBe('dir');
+    s.remove('c');
+    expect(s.activeFilters().companies).toEqual(['b']);
+    s.load(org('Ivo', undefined, []), 'd.json');
+    expect(s.filtersActive()).toBe(false);
+  });
+
+  it('clearFilters empties the criteria and keeps the search', () => {
+    const s = fresh();
+    three(s);
+    s.setQuery('rui');
+    s.patchFilters({ role: 'dir', categories: ['banca'] });
+    s.clearFilters();
+    expect(s.filtersActive()).toBe(false);
+    expect(s.query()).toBe('rui');
   });
 });
