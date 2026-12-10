@@ -1,0 +1,8 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "organograma-app",
+  "compatibility_date": "2026-12-08",
+  "observability": { "enabled": true },
+  // Only the browser build: dist/ also holds licences and prerender metadata.
+  "assets": { "directory": "./dist/orgchart/browser" }
+}
