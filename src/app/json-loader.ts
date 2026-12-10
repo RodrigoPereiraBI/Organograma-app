@@ -33,21 +33,21 @@ import { OrgStore } from './org.store';
           </button>
         </div>
       </details>
-      @if (store.warnings().length) {
+      @if (store.allWarnings().length) {
         <details>
           <summary
             class="flex cursor-pointer items-center [list-style:none] gap-0.5 px-2 text-[#8a5a00] [&::-webkit-details-marker]:hidden"
-            [attr.aria-label]="store.warnings().length + ' avisos do carregamento'"
+            [attr.aria-label]="store.allWarnings().length + ' avisos do carregamento'"
             title="Avisos do carregamento"
           >
             <mat-icon>info</mat-icon
-            ><span class="text-[12px] font-semibold">{{ store.warnings().length }}</span>
+            ><span class="text-[12px] font-semibold">{{ store.allWarnings().length }}</span>
           </summary>
           <ul
             class="absolute top-11 z-10 m-0 w-[480px] rounded-lg border border-[#e0e0e0] bg-white py-2 pr-3 pl-7 text-[12px] text-[#8a5a00] shadow-[0_4px_16px_rgba(0,0,0,0.14)]"
             role="status"
           >
-            @for (w of store.warnings(); track $index) {
+            @for (w of store.allWarnings(); track $index) {
               <li>{{ w }}</li>
             }
           </ul>

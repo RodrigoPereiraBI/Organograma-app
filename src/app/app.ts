@@ -8,10 +8,20 @@ import { JsonLoader } from './json-loader';
 import { OrgStore } from './org.store';
 import { OrgGraph } from './org-graph';
 import { OrgTree } from './org-tree';
+import { TreeEditor } from './tree-editor';
 
 @Component({
   selector: 'app-root',
-  imports: [MatButtonModule, MatIconModule, JsonLoader, OrgTree, OrgGraph, Breadcrumb, DetailPanel],
+  imports: [
+    MatButtonModule,
+    MatIconModule,
+    JsonLoader,
+    OrgTree,
+    OrgGraph,
+    Breadcrumb,
+    DetailPanel,
+    TreeEditor,
+  ],
   templateUrl: './app.html',
   host: { class: 'flex h-screen flex-col' },
 })

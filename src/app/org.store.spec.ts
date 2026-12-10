@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { STORAGE_KEY } from './companies';
+import { exportJson } from './edits';
 import { OrgStore } from './org.store';
 
 const json = (name: string) => JSON.stringify({ id: 'ceo', name, role: 'CEO' });
@@ -94,5 +95,72 @@ describe('OrgStore — category filter (spec 007)', () => {
     s.setCategoryFilter(null);
     expect(s.visibleGroups().map((g) => g.label)).toEqual(['Banca', null]);
     expect(s.current()).toBe('a');
+  });
+});
+
+describe('OrgStore — editing (spec 008)', () => {
+  beforeEach(() => localStorage.clear());
+  const team = JSON.stringify({
+    id: 'ceo',
+    name: 'Ana',
+    role: 'CEO',
+    children: [
+      { id: 'cto', name: 'Rui', role: 'CTO', children: [{ id: 'd1', name: 'João', role: 'Dev' }] },
+    ],
+  });
+  const ids = (s: OrgStore) => s.root()!.children?.map((c) => c.id);
+
+  it('addPerson puts the person last under the boss, selects it and survives a reload', () => {
+    const s = fresh();
+    s.load(team, 'a.json');
+    s.addPerson('ceo', { name: 'Carla' });
+    const added = s.root()!.children!.at(-1)!;
+    expect(added.name).toBe('Carla');
+    expect(s.selectedId()).toBe(added.id);
+    TestBed.tick();
+    expect(fresh().root()!.children!.at(-1)!.name).toBe('Carla');
+  });
+
+  it('savePerson stores only what changed; reloading the file keeps the edits', () => {
+    const s = fresh();
+    s.load(team, 'a.json');
+    s.savePerson('cto', {
+      name: 'Rui',
+      role: 'CTO novo',
+      phone: '',
+      email: '',
+      clients: [],
+      info: {},
+    });
+    expect(s.company()!.edits!.people['cto']).toEqual({ fields: { role: 'CTO novo' } });
+    s.addPerson('cto', { name: 'Carla' });
+    s.removePerson('d1', 'cascade');
+    s.load(team, 'a.json');
+    const cto = s.root()!.children![0];
+    expect([cto.role, cto.children!.map((c) => c.name)]).toEqual(['CTO novo', ['Carla']]);
+  });
+
+  it('removePerson selects the boss; discardEdits goes back to the file', () => {
+    const s = fresh();
+    s.load(team, 'a.json');
+    s.select('cto');
+    s.removePerson('cto', 'reassign');
+    expect(ids(s)).toEqual(['d1']);
+    expect(s.selectedId()).toBe('ceo');
+    s.discardEdits();
+    expect(ids(s)).toEqual(['cto']);
+    expect(s.company()!.edits).toBeUndefined();
+    expect(s.editWarnings()).toEqual([]);
+  });
+
+  it('loading the downloaded file with the same name gives the same tree', () => {
+    const s = fresh();
+    s.load(team, 'a.json');
+    s.addPerson('cto', { name: 'Carla' });
+    s.movePerson('d1', 'ceo');
+    s.setCategory('Banca');
+    const before = s.root();
+    s.load(exportJson(before!), 'a.json');
+    expect(s.root()).toEqual(before);
   });
 });

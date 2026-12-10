@@ -1,12 +1,13 @@
 <!--
 Sync Impact Report
-- Version change: 2.0.0 → 2.1.0 (MINOR: new styling rule in Restrições Técnicas)
-- Added: Tailwind CSS v4 to the stack; styles MUST use Tailwind utilities first, component/global CSS only
-  where Tailwind cannot do it (preflight off, to keep Angular Material intact)
-- Previous: 2.0.0 redefined principle II (persistência só local, feature 004)
+- Version change: 2.1.0 → 2.2.0 (MINOR: principle III widened; editing moves into scope, feature 008)
+- Modified: III. the source of truth is the loaded JSON plus the edits stored for it; views derive from applying
+  the edits. Restrições Técnicas: editing is no longer out of scope; it happens only from the tree (left panel)
+- Unchanged: IV. the graph stays read-only (no editing from the diagram)
+- Previous: 2.1.0 added the Tailwind styling rule; 2.0.0 redefined principle II (persistência só local, feature 004)
 - Removed sections: none
 - Templates: plan/spec/tasks templates read the constitution at runtime; no edits needed
-- Deferred TODOs: existing component styles are not migrated by this amendment; they move to Tailwind when touched
+- Deferred TODOs: none
 -->
 # Orgchart Constitution
 
@@ -27,8 +28,10 @@ Sync Impact Report
 
 ### III. JSON como Fonte Única da Verdade
 
-- O JSON carregado e validado MUST ser a fonte única da verdade. A tree, a pesquisa, o breadcrumb,
-  o painel de detalhe e o grafo MUST derivar dele, por exemplo através de índices e `computed`.
+- O JSON carregado e validado, mais as edições guardadas para ele (feature 008), MUST ser a fonte única da
+  verdade. A tree, a pesquisa, o breadcrumb, o painel de detalhe e o grafo MUST derivar da árvore com as edições
+  aplicadas (`applyEdits`), por exemplo através de índices e `computed`. As edições ficam à parte do JSON de
+  origem e MUST NOT alterá-lo.
 - As vistas MUST NOT manter cópias divergentes dos dados. A seleção é um único `selectedId`.
 - O input do utilizador é uma fronteira de confiança. Um JSON inválido MUST ser rejeitado com uma
   mensagem clara e MUST NOT substituir a árvore que já estava carregada.
@@ -67,7 +70,9 @@ Sync Impact Report
   (deprecated) MUST NOT ser usados.
 - Formatos de entrada: JSON aninhado (feature 001) e export JSON do draw.io (feature 003), ambos
   convertidos para a mesma árvore antes de chegar às vistas.
-- Fora de âmbito na v1: edição, virtual scroll e exportação.
+- A edição da árvore MUST fazer-se só a partir da tree (painel esquerdo). O grafo continua só de leitura
+  (princípio IV).
+- Fora de âmbito: virtual scroll.
 
 ## Fluxo de Trabalho
 
@@ -83,4 +88,4 @@ Sync Impact Report
 - Os reviews MUST verificar a conformidade. Qualquer complexidade extra MUST ser justificada no plan.
 - Contexto de referência: `docs/handoff.md`.
 
-**Version**: 2.1.0 | **Ratified**: 2026-12-04 | **Last Amended**: 2026-12-07
+**Version**: 2.2.0 | **Ratified**: 2026-12-04 | **Last Amended**: 2026-12-10

@@ -1,9 +1,11 @@
+import { applyEdits, CompanyEdits, readEdits } from './edits';
 import { childrenOf, matches, OrgNode, validateOrg } from './org';
 
 /** One company = one named hierarchy (spec 004, data-model.md). The name is the replace key. */
 export interface Company {
   name: string;
-  root: OrgNode;
+  root: OrgNode; // the base, as loaded from the file
+  edits?: CompanyEdits; // spec 008: applied on top of root, kept when the file is reloaded
 }
 
 export interface OtherMatch {
@@ -15,10 +17,11 @@ export interface OtherMatch {
 
 export const STORAGE_KEY = 'orgchart.companies.v1';
 
-/** Appends, or replaces in place when the name already exists (FR-003). */
+/** Appends, or replaces the base in place when the name already exists, keeping its edits (004 FR-003, 008 FR-014). */
 export function upsert(list: Company[], c: Company): Company[] {
   const i = list.findIndex((x) => x.name === c.name);
-  return i < 0 ? [...list, c] : list.map((x, j) => (j === i ? c : x));
+  if (i < 0) return [...list, c];
+  return list.map((x, j) => (j !== i ? x : c.edits || !x.edits ? c : { ...c, edits: x.edits }));
 }
 
 /** File name without its last extension; without a file, the top person's name (research R3). */
@@ -42,18 +45,25 @@ export function readStored(text: string | null): { companies: Company[]; warning
     };
   let companies: Company[] = [];
   const bad: string[] = [];
+  const badEdits: string[] = [];
   data.forEach((e, i) => {
     const name = typeof e?.name === 'string' ? e.name.trim() : '';
     try {
       if (!name) throw new Error();
-      companies = upsert(companies, { name, root: validateOrg(e.root) });
+      const root = validateOrg(e.root);
+      const { edits, dropped } = readEdits(e.edits);
+      if (dropped) badEdits.push(name);
+      companies = upsert(companies, edits ? { name, root, edits } : { name, root });
     } catch {
       bad.push(name || `#${i + 1}`);
     }
   });
-  const warnings = bad.length
-    ? [`Empresas guardadas ignoradas por estarem inválidas: ${bad.join(', ')}.`]
-    : [];
+  const warnings = [
+    ...(bad.length
+      ? [`Empresas guardadas ignoradas por estarem inválidas: ${bad.join(', ')}.`]
+      : []),
+    ...badEdits.map((n) => `Edições guardadas inválidas ignoradas em "${n}".`),
+  ];
   return { companies, warnings };
 }
 
@@ -71,7 +81,7 @@ export function otherMatches(
     if (matches(n, q)) out.push({ company, id: n.id, name: n.name, role: n.role });
     for (const c of childrenOf(n)) walk(company, c);
   };
-  for (const c of companies) if (c.name !== current) walk(c.name, c.root);
+  for (const c of companies) if (c.name !== current) walk(c.name, applyEdits(c.root, c.edits).root);
   return out;
 }
 
@@ -81,7 +91,8 @@ export interface CategoryGroup {
 }
 
 /** The company's category: the root's `category`, trimmed; blank is null (spec 007 R2). */
-export const categoryOf = (c: Company): string | null => c.root.category?.trim() || null;
+export const categoryOf = (c: Company): string | null =>
+  (c.edits?.category ?? c.root.category)?.trim() || null; // an edited category wins (spec 008 FR-007)
 
 export const categoryKey = (label: string): string => label.trim().toLowerCase();
 

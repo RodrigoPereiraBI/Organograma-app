@@ -119,3 +119,35 @@ describe('companies — categories (spec 007)', () => {
     expect(filterGroups(g, 'banca').map((x) => x.label)).toEqual(['Banca']);
   });
 });
+
+describe('companies — edits (spec 008)', () => {
+  const edits = { people: { ceo: { fields: { role: 'Novo' } } } };
+
+  it('upsert with the same name keeps the edits and swaps only the base', () => {
+    const a = { ...co('a'), edits };
+    const newer = co('a', person('ceo', 'Ana v2'));
+    expect(upsert([a], newer)).toEqual([{ ...newer, edits }]);
+  });
+
+  it('the edited view drives category and search in other companies', () => {
+    const a: Company = {
+      ...co('a', { ...person('ceo', 'Ana'), category: 'Banca' }),
+      edits: { people: { ceo: { fields: { name: 'Zé' } } }, category: 'Saúde' },
+    };
+    expect(categoryOf(a)).toBe('Saúde');
+    expect(categoryOf({ ...a, edits: { people: {}, category: '' } })).toBeNull();
+    expect(otherMatches([a], null, 'zé').map((m) => m.name)).toEqual(['Zé']);
+  });
+
+  it('readStored reads edits and warns about bad entries', () => {
+    const r = readStored(
+      JSON.stringify([
+        { name: 'a', root: person('ceo', 'A'), edits },
+        { name: 'b', root: person('ceo', 'B'), edits: { people: { x: { removed: 'nope' } } } },
+      ]),
+    );
+    expect(r.companies[0].edits).toEqual(edits);
+    expect(r.companies[1].edits).toBeUndefined();
+    expect(r.warnings).toEqual(['Edições guardadas inválidas ignoradas em "b".']);
+  });
+});
