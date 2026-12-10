@@ -1,6 +1,6 @@
 # Organigrama-app
 
-Aplicação estilo organograma de clientes
+Aplicação estilo organigrama de clientes
 
 ## Utilização
 

@@ -2,13 +2,14 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { Draft, draftFromNode, fieldsFromDraft, validateDraft, validBosses } from './edits';
+import { initials } from './node-card';
 import { childrenOf, countBelow, infoHref, isEmail, OrgNode } from './org';
 import { Editing, OrgStore } from './org.store';
 
 const VIRTUAL_ROOT = '__org__'; // draw.io "Organização" (spec 003): not a person
-const INPUT = 'box-border h-8 w-full rounded-[4px] border border-[#c4c4c4] px-2 [font:inherit]';
+const INPUT = 'box-border h-8 w-full rounded-lg border border-field px-2 [font:inherit]';
 const LINK =
-  'cursor-pointer border-0 bg-transparent p-0 text-left text-[#0096ad] [font:inherit] hover:underline';
+  'cursor-pointer border-0 bg-transparent p-0 text-left text-accent [font:inherit] hover:underline';
 
 /** Read view of the selected person; in edit mode the same fields become inputs in place (spec 008). */
 @Component({
@@ -16,7 +17,7 @@ const LINK =
   imports: [MatButtonModule, MatIconModule],
   host: {
     class:
-      'block p-4 [&_h3]:mx-0 [&_h3]:mt-4 [&_h3]:mb-1 [&_h3]:text-[13px] [&_h3]:font-bold [&_p]:m-0',
+      'block p-5 [&_h3]:mx-0 [&_h3]:mt-6 [&_h3]:mb-1.5 [&_h3]:text-[0.6875rem] [&_h3]:font-semibold [&_h3]:uppercase [&_h3]:tracking-[0.06em] [&_h3]:text-muted [&_p]:m-0',
   },
   template: `
     @if (store.selected(); as n) {
@@ -27,17 +28,17 @@ const LINK =
           <div class="min-w-0 flex-1">
             @if (form) {
               @if (e?.kind === 'add') {
-                <p class="mb-1 text-[13px] text-[#7e7e7e]">Nova pessoa por baixo de {{ n.name }}</p>
+                <p class="mb-1 text-[0.8125rem] text-muted">Nova pessoa por baixo de {{ n.name }}</p>
               }
               <input
-                [class]="INPUT + ' text-[18px]'"
+                [class]="INPUT + ' text-lg'"
                 aria-label="Nome"
                 placeholder="Nome"
                 [value]="draft().name"
                 (input)="patch('name', val($event))"
               />
               @if (errors()['name']; as err) {
-                <span class="text-[12px] text-[#c62828]">{{ err }}</span>
+                <span class="text-xs text-[#c62828]">{{ err }}</span>
               }
               <input
                 [class]="INPUT + ' mt-1'"
@@ -47,8 +48,14 @@ const LINK =
                 (input)="patch('role', val($event))"
               />
             } @else {
-              <h2 class="m-0 text-[20px] font-medium">{{ n.name }}</h2>
-              <p class="text-[#7e7e7e]">{{ n.role }}</p>
+              <div
+                class="mb-3 grid size-14 place-items-center rounded-full bg-mint text-xl font-bold text-forest"
+                aria-hidden="true"
+              >
+                {{ initials(n.name) }}
+              </div>
+              <h2 class="m-0 text-xl leading-tight font-semibold tracking-[-0.01em]">{{ n.name }}</h2>
+              <p class="mt-0.5 text-muted">{{ n.role }}</p>
             }
           </div>
           <button
@@ -64,7 +71,7 @@ const LINK =
 
         <!-- Actions on their own row; the ones that do not apply are hidden, not greyed out. -->
         @if (!e) {
-          <div class="mt-2 flex items-center gap-0.5 border-b border-[#e0e0e0] pb-2">
+          <div class="mt-2 flex items-center gap-0.5 border-b border-line pb-2">
             @if (!isVirtual()) {
               <button
                 mat-icon-button
@@ -109,11 +116,11 @@ const LINK =
         }
 
         @if (notice(); as msg) {
-          <p class="mt-2 rounded-[4px] bg-[#fff8e1] px-2 py-1 text-[13px]">{{ msg }}</p>
+          <p class="mt-2 rounded-lg bg-[#fff8e1] px-2 py-1 text-[0.8125rem]">{{ msg }}</p>
         }
 
         @if (e?.kind === 'remove') {
-          <div class="mt-3 flex flex-col gap-2 rounded-[4px] border border-[#e0e0e0] p-3">
+          <div class="mt-3 flex flex-col gap-2 rounded-lg border border-line p-3">
             <p>
               Remover <b>{{ n.name }}</b>? Tem {{ total() }} pessoas abaixo.
             </p>
@@ -138,11 +145,11 @@ const LINK =
         }
 
         @if (e?.kind === 'move') {
-          <div class="mt-3 flex flex-col gap-2 rounded-[4px] border border-[#e0e0e0] p-3">
+          <div class="mt-3 flex flex-col gap-2 rounded-lg border border-line p-3">
             <label class="flex flex-col gap-1">
               <span>Nova chefia</span>
               <select
-                class="h-9 rounded-[4px] border border-[#c4c4c4] bg-white px-2 [font:inherit]"
+                class="h-9 rounded-lg border border-field bg-white px-2 [font:inherit]"
                 (change)="moveTo.set(mt.value)"
                 #mt
               >
@@ -162,7 +169,7 @@ const LINK =
         @if (form) {
           <h3>Contactos</h3>
           <label class="mt-1 block">
-            <span class="text-[12px] text-[#7e7e7e]">Email</span>
+            <span class="text-xs text-muted">Email</span>
             <input
               [class]="INPUT"
               type="email"
@@ -170,11 +177,11 @@ const LINK =
               (input)="patch('email', val($event))"
             />
             @if (errors()['email']; as err) {
-              <span class="text-[12px] text-[#c62828]">{{ err }}</span>
+              <span class="text-xs text-[#c62828]">{{ err }}</span>
             }
           </label>
           <label class="mt-1 block">
-            <span class="text-[12px] text-[#7e7e7e]">Telefone</span>
+            <span class="text-xs text-muted">Telefone</span>
             <input
               [class]="INPUT"
               type="tel"
@@ -183,9 +190,9 @@ const LINK =
             />
           </label>
 
-          <h3>Clientes <span class="font-normal text-[#7e7e7e]">(um por linha)</span></h3>
+          <h3>Clientes <span class="font-normal text-muted">(um por linha)</span></h3>
           <textarea
-            class="box-border w-full rounded-[4px] border border-[#c4c4c4] px-2 py-1 [font:inherit]"
+            class="box-border w-full rounded-lg border border-field px-2 py-1 [font:inherit]"
             rows="3"
             aria-label="Clientes"
             [value]="draft().clientsText"
@@ -196,10 +203,10 @@ const LINK =
             <h3>Contactos</h3>
             <dl class="m-0">
               @for (kv of contacts(); track kv[0]) {
-                <dt class="mt-1.5 text-[12px] text-[#7e7e7e]">{{ kv[0] }}</dt>
+                <dt class="mt-1.5 text-xs text-muted">{{ kv[0] }}</dt>
                 <dd class="m-0 [word-break:break-word]">
                   @if (href(kv[1]); as h) {
-                    <a class="text-[#0096ad]" [href]="h">{{ kv[1] }}</a>
+                    <a class="text-accent" [href]="h">{{ kv[1] }}</a>
                   } @else {
                     {{ kv[1] }}
                   }
@@ -216,7 +223,7 @@ const LINK =
               }
             </ul>
           } @else {
-            <p class="text-[#7e7e7e]">Sem clientes</p>
+            <p class="text-muted">Sem clientes</p>
           }
         }
 
@@ -242,7 +249,7 @@ const LINK =
               }
             </ul>
           } @else {
-            <p class="text-[#7e7e7e]">Nenhum</p>
+            <p class="text-muted">Nenhum</p>
           }
 
           <h3>Total na equipa</h3>
@@ -251,17 +258,17 @@ const LINK =
 
         @if (form) {
           <h3>
-            Informação <span class="font-normal text-[#7e7e7e]">("Nome: valor" por linha)</span>
+            Informação <span class="font-normal text-muted">("Nome: valor" por linha)</span>
           </h3>
           <textarea
-            class="box-border w-full rounded-[4px] border border-[#c4c4c4] px-2 py-1 [font:inherit]"
+            class="box-border w-full rounded-lg border border-field px-2 py-1 [font:inherit]"
             rows="3"
             aria-label="Informação"
             [value]="draft().infoText"
             (input)="patch('infoText', val($event))"
           ></textarea>
           @if (errors()['info']; as err) {
-            <span class="text-[12px] text-[#c62828]">{{ err }}</span>
+            <span class="text-xs text-[#c62828]">{{ err }}</span>
           }
           <div class="mt-4 flex gap-2">
             <button mat-flat-button type="submit" [disabled]="invalid()">Guardar</button>
@@ -271,10 +278,10 @@ const LINK =
           <h3>Informação</h3>
           <dl class="m-0">
             @for (kv of info(); track kv[0]) {
-              <dt class="mt-1.5 text-[12px] text-[#7e7e7e]">{{ kv[0] }}</dt>
+              <dt class="mt-1.5 text-xs text-muted">{{ kv[0] }}</dt>
               <dd class="m-0 [word-break:break-word]">
                 @if (href(kv[1]); as h) {
-                  <a class="text-[#0096ad]" [href]="h">{{ kv[1] }}</a>
+                  <a class="text-accent" [href]="h">{{ kv[1] }}</a>
                 } @else {
                   {{ kv[1] }}
                 }
@@ -290,6 +297,7 @@ export class DetailPanel {
   protected readonly store = inject(OrgStore);
   protected readonly INPUT = INPUT;
   protected readonly LINK = LINK;
+  protected readonly initials = initials;
 
   protected readonly boss = computed(() => {
     const p = this.store.selectedPath();

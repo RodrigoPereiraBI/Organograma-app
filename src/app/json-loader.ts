@@ -22,12 +22,17 @@ import { OrgStore } from './org.store';
         Empresas padrão
       </button>
       <details #paste>
-        <summary class="cursor-pointer px-2">Colar JSON</summary>
+        <!-- Looks like the outlined buttons next to it: same kind of action, same look. -->
+        <summary
+          class="flex h-10 box-border cursor-pointer list-none items-center rounded-full border border-[var(--mat-sys-outline)] px-6 text-sm font-medium text-[var(--mat-sys-primary)] hover:bg-sage/12 active:bg-sage/25 [&::-webkit-details-marker]:hidden"
+        >
+          Colar JSON
+        </summary>
         <div
-          class="absolute top-11 z-10 flex w-[420px] flex-col gap-2 rounded-lg border border-[#e0e0e0] bg-white p-2 shadow-[0_4px_16px_rgba(0,0,0,0.14)]"
+          class="absolute top-11 z-10 flex w-[420px] flex-col gap-2 popover p-2 "
         >
           <textarea
-            class="text-[12px] [font-family:monospace]"
+            class="text-xs [font-family:monospace]"
             #text
             rows="8"
             placeholder='{ "id": "ceo", "name": "...", "role": "CEO" }'
@@ -49,10 +54,10 @@ import { OrgStore } from './org.store';
             title="Avisos do carregamento"
           >
             <mat-icon>info</mat-icon
-            ><span class="text-[12px] font-semibold">{{ store.allWarnings().length }}</span>
+            ><span class="text-xs font-semibold">{{ store.allWarnings().length }}</span>
           </summary>
           <ul
-            class="absolute top-11 z-10 m-0 w-[480px] rounded-lg border border-[#e0e0e0] bg-white py-2 pr-3 pl-7 text-[12px] text-[#8a5a00] shadow-[0_4px_16px_rgba(0,0,0,0.14)]"
+            class="absolute top-11 z-10 m-0 w-[480px] popover py-2 pr-3 pl-7 text-xs text-[#8a5a00] "
             role="status"
           >
             @for (w of store.allWarnings(); track $index) {
@@ -63,7 +68,7 @@ import { OrgStore } from './org.store';
       }
     </div>
     @if (store.error(); as err) {
-      <p class="mx-0 mt-1 mb-0 text-[13px] text-[#c62828]" role="alert">{{ err }}</p>
+      <p class="mx-0 mt-1 mb-0 text-[0.8125rem] text-[#c62828]" role="alert">{{ err }}</p>
     }
   `,
 })

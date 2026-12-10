@@ -8,28 +8,28 @@ import { OrgStore } from './org.store';
   host: { class: 'block h-full overflow-auto' },
   template: `
     @if (store.people().length) {
-      <p class="mx-4 my-2 text-[13px] text-[#7e7e7e]">{{ total() }}</p>
-      <table class="w-full border-collapse text-[14px]">
-        <thead class="sticky top-0 bg-white text-left text-[12px] text-[#7e7e7e]">
+      <p class="mx-4 my-2 text-[0.8125rem] text-muted">{{ total() }}</p>
+      <table class="w-full border-collapse text-sm">
+        <thead class="sticky top-0 bg-surface text-left text-[0.6875rem] tracking-[0.06em] text-muted uppercase">
           <tr>
-            <th class="border-b border-[#e0e0e0] px-4 py-1.5 font-bold">Nome</th>
-            <th class="border-b border-[#e0e0e0] px-4 py-1.5 font-bold">Cargo</th>
-            <th class="border-b border-[#e0e0e0] px-4 py-1.5 font-bold">Organização</th>
-            <th class="border-b border-[#e0e0e0] px-4 py-1.5 font-bold">Categoria</th>
+            <th class="border-b border-line px-4 py-2 font-semibold">Nome</th>
+            <th class="border-b border-line px-4 py-2 font-semibold">Cargo</th>
+            <th class="border-b border-line px-4 py-2 font-semibold">Organização</th>
+            <th class="border-b border-line px-4 py-2 font-semibold">Categoria</th>
           </tr>
         </thead>
         <tbody>
           @for (p of store.people(); track p.company + '/' + p.id) {
             <tr
-              class="cursor-pointer hover:bg-[rgba(0,0,0,0.04)]"
+              class="cursor-pointer hover:bg-sage/12 active:bg-sage/25"
               tabindex="0"
               (click)="open(p)"
               (keydown.enter)="open(p)"
             >
-              <td class="border-b border-[#f1f1f1] px-4 py-1">{{ p.name }}</td>
-              <td class="border-b border-[#f1f1f1] px-4 py-1 text-[#555]">{{ p.role }}</td>
-              <td class="border-b border-[#f1f1f1] px-4 py-1 text-[#0096ad]">{{ p.company }}</td>
-              <td class="border-b border-[#f1f1f1] px-4 py-1 text-[#555]">
+              <td class="border-b border-line px-4 py-2">{{ p.name }}</td>
+              <td class="border-b border-line px-4 py-2 text-slate">{{ p.role }}</td>
+              <td class="border-b border-line px-4 py-2 text-accent">{{ p.company }}</td>
+              <td class="border-b border-line px-4 py-2 text-slate">
                 {{ p.category ?? 'Sem categoria' }}
               </td>
             </tr>
@@ -37,7 +37,7 @@ import { OrgStore } from './org.store';
         </tbody>
       </table>
     } @else {
-      <p class="px-4 py-6 text-center text-[#7e7e7e]">Nenhuma pessoa corresponde aos filtros</p>
+      <p class="px-4 py-6 text-center text-muted">Nenhuma pessoa corresponde aos filtros</p>
     }
   `,
 })
