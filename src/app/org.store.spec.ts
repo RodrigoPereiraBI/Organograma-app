@@ -1,8 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { STORAGE_KEY } from './companies';
-import { DEFAULT_COMPANIES } from './default-companies';
 import { exportJson } from './edits';
-import { OrgNode, validateOrg } from './org';
+import { OrgNode } from './org';
 import { OrgStore } from './org.store';
 
 const json = (name: string) => JSON.stringify({ id: 'ceo', name, role: 'CEO' });
@@ -11,41 +10,44 @@ const fresh = () => {
   return TestBed.inject(OrgStore);
 };
 const saved = () => JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null');
-/** Saved but empty: the store starts with no companies (no saved data at all loads the defaults). */
-const empty = () => {
-  localStorage.clear();
-  localStorage.setItem(STORAGE_KEY, '[]');
-};
-
-describe('OrgStore — default companies', () => {
+describe('OrgStore — company list file (shared inside the company)', () => {
   beforeEach(() => localStorage.clear());
 
-  it('a browser with no saved data starts with every default company, all valid', () => {
+  const list = (role: string) =>
+    JSON.stringify([
+      { name: 'CTT', root: { id: 'a', name: 'Ana', role } },
+      { name: 'SIBS', root: { id: 'b', name: 'Rui', role: 'CIO' } },
+    ]);
+
+  it('loads every company of the list and shows the first', () => {
     const s = fresh();
-    expect(s.companies().map((c) => c.name)).toEqual(DEFAULT_COMPANIES.map((c) => c.name));
+    s.load(list('CEO'), 'clientes.json');
+    expect(s.companies().map((c) => c.name)).toEqual(['CTT', 'SIBS']);
     expect(s.current()).toBe('CTT');
-    expect(new Set(DEFAULT_COMPANIES.map((c) => c.name)).size).toBe(DEFAULT_COMPANIES.length);
-    for (const c of DEFAULT_COMPANIES) expect(() => validateOrg(c.root)).not.toThrow();
-    expect(s.missingDefaults()).toEqual([]);
+    expect(s.error()).toBeNull();
   });
 
-  it('a removed default stays removed; "Empresas padrão" adds it back, keeping the others', () => {
+  it('a broken or empty list changes nothing and says why', () => {
     const s = fresh();
-    s.remove('SLB');
-    s.setCategory('Logística'); // an edit on CTT, which is on screen
-    TestBed.tick(); // persist
-    const r = fresh();
-    expect(r.companies().some((c) => c.name === 'SLB')).toBe(false);
-    expect(r.missingDefaults().map((c) => c.name)).toEqual(['SLB']);
-    r.loadDefaults();
-    expect(r.companies().some((c) => c.name === 'SLB')).toBe(true);
-    expect(r.company()?.edits?.category).toBe('Logística');
-    expect(r.missingDefaults()).toEqual([]);
+    s.load('[{', 'x.json');
+    expect(s.error()).toMatch(/^JSON inválido/);
+    s.load('[]', 'x.json');
+    expect(s.error()).toBeTruthy();
+    expect(s.companies()).toEqual([]);
+  });
+
+  it("loading an updated list keeps each person's own edits", () => {
+    const s = fresh();
+    s.load(list('CEO'));
+    s.setCategory('Logística'); // CTT is on screen
+    s.load(list('Diretora'));
+    expect(s.company()?.root.role).toBe('Diretora');
+    expect(s.company()?.edits?.category).toBe('Logística');
   });
 });
 
 describe('OrgStore — companies (spec 004)', () => {
-  beforeEach(empty);
+  beforeEach(() => localStorage.clear());
 
   it('two loads keep both companies; the last one is shown', () => {
     const s = fresh();
@@ -113,7 +115,7 @@ describe('OrgStore — companies (spec 004)', () => {
 });
 
 describe('OrgStore — category menu (spec 007, 011 R3)', () => {
-  beforeEach(empty);
+  beforeEach(() => localStorage.clear());
   const withCat = (name: string, category?: string) =>
     JSON.stringify({ id: 'ceo', name, role: 'CEO', ...(category ? { category } : {}) });
 
@@ -134,7 +136,7 @@ describe('OrgStore — category menu (spec 007, 011 R3)', () => {
 });
 
 describe('OrgStore — editing (spec 008)', () => {
-  beforeEach(empty);
+  beforeEach(() => localStorage.clear());
   const team = JSON.stringify({
     id: 'ceo',
     name: 'Ana',
@@ -201,7 +203,7 @@ describe('OrgStore — editing (spec 008)', () => {
 });
 
 describe('OrgStore — title preference (spec 009)', () => {
-  beforeEach(empty);
+  beforeEach(() => localStorage.clear());
 
   it('starts on name, is remembered, and ignores junk', () => {
     const s = fresh();
@@ -215,7 +217,7 @@ describe('OrgStore — title preference (spec 009)', () => {
 });
 
 describe('OrgStore — search results and scope (spec 010)', () => {
-  beforeEach(empty);
+  beforeEach(() => localStorage.clear());
   const two = (s: OrgStore) => {
     s.load(JSON.stringify({ id: 'ceo', name: 'Ana', role: 'CEO', category: 'Banca' }), 'a.json');
     s.load(
@@ -285,7 +287,7 @@ describe('OrgStore — search results and scope (spec 010)', () => {
 });
 
 describe('OrgStore — filters (spec 011)', () => {
-  beforeEach(empty);
+  beforeEach(() => localStorage.clear());
   const org = (name: string, category: string | undefined, kids: object[]) =>
     JSON.stringify({
       id: 'ceo',

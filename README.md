@@ -4,7 +4,7 @@ Aplicação estilo organigrama de clientes
 
 ## Utilização
 
-- **Carregar uma empresa**: "Ficheiro" (JSON aninhado ou export JSON do draw.io), "Colar JSON" ou "Empresas padrão" (repõe as empresas de base que faltarem).
+- **Carregar uma empresa**: "Ficheiro" (JSON aninhado ou export JSON do draw.io), ou "Colar JSON". Um ficheiro com uma lista de empresas (`[{ "name", "root" }]`) carrega-as todas de uma vez; voltar a carregá-lo atualiza-as sem perder as edições de cada um.
   Cada carregamento acrescenta uma empresa; o nome é o do ficheiro sem extensão (sem ficheiro, o da pessoa no topo).
   Carregar um ficheiro com o mesmo nome substitui essa empresa.
 - **draw.io**: em cada caixa, a 1.ª linha é o nome e as seguintes o cargo. `Clientes: A, B` dá os clientes, e

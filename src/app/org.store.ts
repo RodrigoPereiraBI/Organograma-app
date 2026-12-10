@@ -14,7 +14,6 @@ import {
   STORAGE_KEY,
   upsert,
 } from './companies';
-import { DEFAULT_COMPANIES } from './default-companies';
 import { applyEdits, CompanyEdits, diffFields, PersonFields } from './edits';
 import { buildIndex, filterTree, OrgNode, parseInput, path, prune, TitleBy } from './org';
 
@@ -113,10 +112,7 @@ export class OrgStore {
 
   constructor() {
     // Browser-local persistence (constitution v2 II, contracts/storage.md). Stored data is re-validated.
-    // Nothing saved yet (first visit, or every company removed): start with the default companies.
-    const saved = localStorage.getItem(STORAGE_KEY);
-    const stored =
-      saved === null ? { companies: DEFAULT_COMPANIES, warnings: [] } : readStored(saved);
+    const stored = readStored(localStorage.getItem(STORAGE_KEY));
     this.companies.set(stored.companies);
     this.current.set(stored.companies[0]?.name ?? null);
     this.warnings.set(stored.warnings);
@@ -135,13 +131,30 @@ export class OrgStore {
     });
   }
 
-  /** Adds (or replaces by name) a company only if text is valid; a failure changes nothing (FR-010). */
+  /**
+   * Adds (or replaces by name) a company only if text is valid; a failure changes nothing (FR-010).
+   * A list of companies ([{ name, root }], the saved format) loads them all: the shared company file.
+   * Replacing keeps each person's own edits, which live only in their browser.
+   */
   load(text: string, fileName?: string): void {
     try {
-      const { root, warnings } = parseInput(text);
-      const name = companyName(fileName, root);
-      this.companies.update((list) => upsert(list, { name, root }));
-      this.current.set(name);
+      let loaded: Company[];
+      let warnings: string[];
+      if (text.trimStart().startsWith('[')) {
+        try {
+          JSON.parse(text);
+        } catch (e) {
+          throw new Error(`JSON inválido: ${(e as Error).message}`);
+        }
+        ({ companies: loaded, warnings } = readStored(text));
+        if (!loaded.length) throw new Error(warnings[0] ?? 'A lista não tem empresas válidas.');
+      } else {
+        const one = parseInput(text);
+        loaded = [{ name: companyName(fileName, one.root), root: one.root }];
+        warnings = one.warnings;
+      }
+      this.companies.update((list) => loaded.reduce(upsert, list));
+      this.current.set(loaded[0].name);
       this.warnings.set(warnings);
       this.selectedId.set(null);
       this.query.set('');
@@ -152,21 +165,6 @@ export class OrgStore {
     } catch (e) {
       this.error.set((e as Error).message);
     }
-  }
-
-  /** Default companies not in the list (by name); "Empresas padrão" adds these back. */
-  readonly missingDefaults = computed(() => {
-    const have = new Set(this.companies().map((c) => c.name));
-    return DEFAULT_COMPANIES.filter((c) => !have.has(c.name));
-  });
-
-  /** Adds back the missing default companies; the ones present, and their edits, are left alone. */
-  loadDefaults(): void {
-    const add = this.missingDefaults();
-    if (!add.length) return;
-    this.companies.update((list) => [...list, ...add]);
-    if (!this.current()) this.current.set(add[0].name);
-    this.error.set(null);
   }
 
   /** Shows another company; keeps the search so it opens already filtered (research R2). */

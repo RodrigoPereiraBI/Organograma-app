@@ -12,15 +12,6 @@ import { OrgStore } from './org.store';
         <mat-icon>upload_file</mat-icon> Ficheiro
       </button>
       <input #file type="file" accept=".json,application/json" hidden (change)="onFile(file)" />
-      <button
-        mat-stroked-button
-        type="button"
-        title="Repor as empresas padrão que faltam"
-        [disabled]="!store.missingDefaults().length"
-        (click)="store.loadDefaults()"
-      >
-        Empresas padrão
-      </button>
       <details #paste>
         <!-- Looks like the outlined buttons next to it: same kind of action, same look. -->
         <summary
@@ -28,9 +19,7 @@ import { OrgStore } from './org.store';
         >
           Colar JSON
         </summary>
-        <div
-          class="absolute top-11 z-10 flex w-[420px] flex-col gap-2 popover p-2 "
-        >
+        <div class="absolute top-11 z-10 flex w-[420px] flex-col gap-2 popover p-2 ">
           <textarea
             class="text-xs [font-family:monospace]"
             #text
