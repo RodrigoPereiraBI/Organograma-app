@@ -11,8 +11,20 @@
         (change)="store.switchTo(pick.value)"
         #pick
       >
-        @for (c of store.companies(); track c.name) {
-          <option [value]="c.name" [selected]="c.name === store.current()">{{ c.name }}</option>
+        @if (store.hasCategories()) {
+          @for (g of store.visibleGroups(); track g.label) {
+            <optgroup [label]="g.label ?? 'Sem categoria'">
+              @for (c of g.companies; track c.name) {
+                <option [value]="c.name" [selected]="c.name === store.current()">
+                  {{ c.name }}
+                </option>
+              }
+            </optgroup>
+          }
+        } @else {
+          @for (c of store.companies(); track c.name) {
+            <option [value]="c.name" [selected]="c.name === store.current()">{{ c.name }}</option>
+          }
         }
       </select>
       <button
@@ -24,23 +36,117 @@
       >
         <mat-icon>delete</mat-icon>
       </button>
+      <button
+        mat-icon-button
+        type="button"
+        aria-label="Categoria da organização"
+        title="Categoria da organização"
+        (click)="editCategory()"
+      >
+        <mat-icon>sell</mat-icon>
+      </button>
+      <button
+        mat-icon-button
+        type="button"
+        aria-label="Descarregar JSON"
+        title="Descarregar JSON"
+        (click)="download()"
+      >
+        <mat-icon>download</mat-icon>
+      </button>
+      <button
+        mat-icon-button
+        type="button"
+        aria-label="Descartar edições"
+        title="Descartar edições"
+        [disabled]="!store.company()?.edits"
+        (click)="discard()"
+      >
+        <mat-icon>restart_alt</mat-icon>
+      </button>
     </div>
   }
+  <select
+    class="ml-auto h-7 rounded-[4px] border border-[#c4c4c4] bg-white px-1 [font:inherit] focus:border-[#0096ad] focus:outline-none"
+    aria-label="Âmbito da pesquisa"
+    [value]="store.searchScope()"
+    (change)="store.searchScope.set($any($event.target).value)"
+  >
+    <option value="all">Todas as empresas</option>
+    <option value="current">Empresa atual</option>
+  </select>
   <label
-    class="ml-auto flex h-7 items-center gap-1 rounded-[4px] border border-[#c4c4c4] px-2 py-1 focus-within:border-[#0096ad]"
+    class="flex h-7 items-center gap-1 rounded-[4px] border border-[#c4c4c4] px-2 py-1 focus-within:border-[#0096ad]"
   >
     <mat-icon>search</mat-icon>
     <input
       #search
       class="w-[260px] border-0 outline-none [font:inherit]"
       type="search"
-      placeholder="Pesquisar pessoa, cargo ou cliente"
+      placeholder="Pesquisar pessoa, cargo, cliente ou empresa"
       aria-label="Pesquisar"
       [disabled]="!store.root()"
       (input)="onSearch(search.value)"
     />
   </label>
 </header>
+@if (store.companies().length) {
+  <div
+    class="flex items-center gap-2 border-b border-[#e0e0e0] px-4 py-1.5"
+    role="group"
+    aria-label="Filtros"
+  >
+    <mat-icon class="text-[#555]">filter_list</mat-icon>
+    <input
+      class="h-8 w-[180px] box-border rounded-[4px] border border-[#c4c4c4] bg-white px-2 [font:inherit] focus:border-[#0096ad] focus:outline-none"
+      type="search"
+      placeholder="Cargo"
+      aria-label="Cargo"
+      [value]="store.filters().role"
+      (input)="store.patchFilters({ role: $any($event.target).value })"
+    />
+    <ng-container
+      *ngTemplateOutlet="
+        pickList;
+        context: {
+          label: 'Organização',
+          field: 'companies',
+          options: companyOptions(),
+        }
+      "
+    />
+    @if (store.hasCategories()) {
+      <ng-container
+        *ngTemplateOutlet="
+          pickList;
+          context: {
+            label: 'Categoria',
+            field: 'categories',
+            options: categoryOptions(),
+          }
+        "
+      />
+    }
+    <button
+      mat-button
+      type="button"
+      [disabled]="!store.filtersActive()"
+      (click)="store.clearFilters()"
+    >
+      Limpar filtros
+    </button>
+    <mat-button-toggle-group
+      class="ml-auto"
+      aria-label="Vista"
+      hideSingleSelectionIndicator
+      [value]="store.view()"
+      (change)="store.view.set($event.value)"
+    >
+      <mat-button-toggle value="graph">Diagrama</mat-button-toggle>
+      <mat-button-toggle value="list">Lista</mat-button-toggle>
+    </mat-button-toggle-group>
+  </div>
+}
 <app-breadcrumb class="border-b border-[#e0e0e0] bg-[#fafafa]" />
 <main class="flex min-h-0 flex-1">
   <aside
@@ -48,10 +154,49 @@
   >
     <app-org-tree />
   </aside>
-  <section class="relative min-w-0 flex-1"><app-org-graph /></section>
+  <section class="relative min-w-0 flex-1">
+    @if (store.view() === 'list') {
+      <app-people-list />
+    } @else {
+      <app-org-graph />
+    }
+  </section>
   @if (store.detailOpen()) {
     <section class="w-[320px] shrink-0 overflow-auto border-l border-[#e0e0e0]">
       <app-detail-panel />
     </section>
   }
 </main>
+
+<!-- Native multi-pick (spec 011 R5): a <details> dropdown of checkboxes, no overlay library. -->
+<ng-template #pickList let-label="label" let-field="field" let-options="options">
+  <details class="relative">
+    <summary
+      class="flex h-8 w-[180px] box-border cursor-pointer list-none items-center justify-between rounded-[4px] border border-[#c4c4c4] bg-white px-2 focus:border-[#0096ad] focus:outline-none"
+      [attr.aria-label]="label"
+    >
+      <span class="overflow-hidden text-ellipsis whitespace-nowrap">{{
+        summaryOf(label, field)
+      }}</span>
+      <mat-icon class="text-[#555]">arrow_drop_down</mat-icon>
+    </summary>
+    <div
+      class="absolute z-[1000] mt-1 max-h-[300px] min-w-full overflow-auto rounded-[4px] border border-[#e0e0e0] bg-white py-1 shadow-[0_4px_16px_rgba(0,0,0,0.14)]"
+      role="group"
+      [attr.aria-label]="label"
+    >
+      @for (o of options; track o.value) {
+        <label
+          class="flex cursor-pointer items-center gap-2 px-3 py-1 whitespace-nowrap hover:bg-[rgba(0,0,0,0.04)]"
+        >
+          <input
+            type="checkbox"
+            [checked]="isPicked(field, o.value)"
+            (change)="toggle(field, o.value)"
+          />
+          {{ o.label }}
+        </label>
+      }
+    </div>
+  </details>
+</ng-template>

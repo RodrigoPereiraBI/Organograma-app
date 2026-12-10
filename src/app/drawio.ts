@@ -61,6 +61,9 @@ export function labelToPerson(id: string, label: unknown): OrgNode {
 }
 
 /** Boxes become people, arrows `source → target` mean "source reports to target". */
+/** Id of the "Organização" box that groups several bosses; never a real person (spec 011 R1). */
+export const VIRTUAL_ROOT_ID = '__org__';
+
 export function fromDrawio(doc: DrawioDoc): { root: OrgNode; warnings: string[] } {
   const warnings: string[] = [];
   const page = doc.pages[0] as { name?: unknown; cells?: unknown } | undefined;
@@ -122,5 +125,8 @@ export function fromDrawio(doc: DrawioDoc): { root: OrgNode; warnings: string[] 
   warnings.push(
     `Várias pessoas sem chefe agrupadas em "Organização": ${roots.map((r) => r.name).join(', ')}.`,
   );
-  return { root: { id: '__org__', name: 'Organização', role: '', children: roots }, warnings };
+  return {
+    root: { id: VIRTUAL_ROOT_ID, name: 'Organização', role: '', children: roots },
+    warnings,
+  };
 }

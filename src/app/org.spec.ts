@@ -1,7 +1,9 @@
 import {
   buildIndex,
   countBelow,
+  emailWarnings,
   filterTree,
+  prune,
   highlight,
   idsOf,
   matchInfo,
@@ -9,6 +11,9 @@ import {
   parseOrg,
   path,
   infoHref,
+  isEmail,
+  parseInput,
+  titleOf,
   toElements,
   treePositions,
 } from './org';
@@ -93,6 +98,22 @@ describe('parseOrg', () => {
     ['{"id":"a","name":"a","role":"b","children":{}}', /Nó "a": "children"/],
   ])('rejects %s', (text, msg) => {
     expect(() => parseOrg(text)).toThrow(msg);
+  });
+});
+
+describe('prune (spec 011 R1)', () => {
+  const isAm = (n: OrgNode) => n.role === 'Account Manager';
+  it('keeps matches and their ancestors, not their reports', () => {
+    expect(edges(prune([SAMPLE], isAm))).toEqual(['ceo', 'ceo>cco', 'cco>am1', 'cco>am2']);
+  });
+  it('a deep match keeps the whole chain; nothing matching gives []', () => {
+    expect(edges(prune([SAMPLE], (n) => n.id === 'dev2'))).toEqual([
+      'ceo',
+      'ceo>cto',
+      'cto>eng1',
+      'eng1>dev2',
+    ]);
+    expect(prune([SAMPLE], () => false)).toEqual([]);
   });
 });
 
@@ -209,5 +230,66 @@ describe('treePositions', () => {
     ['Lisboa', null],
   ])('infoHref(%s)', (v, href) => {
     expect(infoHref(v)).toBe(href);
+  });
+});
+
+describe('phone / email / category (spec 007)', () => {
+  const node = (extra: object) => JSON.stringify({ id: 'a', name: 'A', role: 'R', ...extra });
+
+  it('files without the new fields load as before, with no warnings', () => {
+    expect(parseInput(node({}))).toEqual({ root: { id: 'a', name: 'A', role: 'R' }, warnings: [] });
+  });
+  it('accepts text values', () => {
+    const r = parseOrg(node({ phone: '+351 1', email: 'a@b.pt', category: 'Banca' }));
+    expect([r.phone, r.email, r.category]).toEqual(['+351 1', 'a@b.pt', 'Banca']);
+  });
+  it.each(['phone', 'email', 'category'])('rejects a non-text %s', (f) => {
+    expect(() => parseOrg(node({ [f]: 123 }))).toThrow(`Nó "a": "${f}" tem de ser texto.`);
+  });
+
+  it.each([
+    ['ana@empresa.pt', true],
+    ['  ana@empresa.pt ', true],
+    ['ana@', false],
+    ['ana empresa.pt', false],
+    ['ana@empresa', false],
+  ])('isEmail(%j) = %s', (v, ok) => {
+    expect(isEmail(v)).toBe(ok);
+  });
+
+  it('emailWarnings: one per invalid email, none for empty, valid or missing', () => {
+    const root: OrgNode = {
+      id: 'r',
+      name: 'Raiz',
+      role: 'R',
+      email: 'ok@x.pt',
+      children: [
+        { id: 'b', name: 'Bad', role: 'R', email: 'ana@' },
+        { id: 'e', name: 'Empty', role: 'R', email: '  ' },
+        { id: 'm', name: 'Missing', role: 'R' },
+      ],
+    };
+    expect(emailWarnings(root)).toEqual(['Email inválido em "Bad" (b): "ana@". Não é mostrado.']);
+  });
+  it('parseInput returns the warning and leaves the tree as is', () => {
+    const { root, warnings } = parseInput(node({ email: 'ana@' }));
+    expect(root.email).toBe('ana@');
+    expect(warnings).toEqual(['Email inválido em "A" (a): "ana@". Não é mostrado.']);
+  });
+});
+
+describe('titleOf / toElements by role (spec 009)', () => {
+  const n: OrgNode = { id: 'a', name: 'Ana Silva', role: 'CEO' };
+  it('name mode keeps name as title; role mode swaps', () => {
+    expect(titleOf(n, 'name')).toEqual({ title: 'Ana Silva', sub: 'CEO' });
+    expect(titleOf(n, 'role')).toEqual({ title: 'CEO', sub: 'Ana Silva' });
+  });
+  it('no role (empty or blank) keeps the name as title in role mode', () => {
+    expect(titleOf({ ...n, role: '' }, 'role').title).toBe('Ana Silva');
+    expect(titleOf({ ...n, role: '  ' }, 'role').title).toBe('Ana Silva');
+  });
+  it('toElements in role mode draws different cards', () => {
+    const img = (m: 'name' | 'role') => toElements(SAMPLE, m)[0].data['image'];
+    expect(img('role')).not.toBe(img('name'));
   });
 });

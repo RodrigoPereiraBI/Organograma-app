@@ -45,23 +45,29 @@ export function initials(name: string): string {
   return ((w[0]?.[0] ?? '') + (w.length > 1 ? w[w.length - 1][0] : '')).toUpperCase();
 }
 
-export function nodeCard(name: string, role: string): string {
-  const [n] = wrap(name, NAME_CHARS, 1);
-  const r = wrap(role, ROLE_CHARS, 2);
-  // Vertically centre the text block: name 15px line + 13px per role line.
-  const top = (CARD_H - (15 + 13 * r.length)) / 2;
+/** Title in bold (≤2 lines), sub muted in the lines left (3 in all, sub ≤2); initials from the person's name (spec 009). */
+export function nodeCard(title: string, sub: string, avatarName = title): string {
+  const t = wrap(title, NAME_CHARS, 2);
+  const r = wrap(sub, ROLE_CHARS, 3 - t.length);
+  // Vertically centre the text block: 15px per title line + 13px per sub line.
+  const top = (CARD_H - (15 * t.length + 13 * r.length)) / 2;
   const font = `font-family="Roboto, 'Segoe UI', Arial, sans-serif"`;
   const roleLines = r
     .map(
       (l, i) =>
-        `<text x="60" y="${top + 28 + 13 * i}" font-size="11" fill="#6b6b6b">${esc(l)}</text>`,
+        `<text x="60" y="${top + 15 * t.length + 13 + 13 * i}" font-size="11" fill="#6b6b6b">${esc(l)}</text>`,
     )
     .join('');
   const svg =
     `<svg xmlns="http://www.w3.org/2000/svg" width="${CARD_W}" height="${CARD_H}" ${font}>` +
     `<circle cx="30" cy="32" r="17" fill="#0096ad"/>` +
-    `<text x="30" y="36.5" font-size="12" font-weight="600" fill="#fff" text-anchor="middle">${esc(initials(name))}</text>` +
-    `<text x="60" y="${top + 12}" font-size="13" font-weight="600" fill="#1f1f1f">${esc(n ?? '')}</text>` +
+    `<text x="30" y="36.5" font-size="12" font-weight="600" fill="#fff" text-anchor="middle">${esc(initials(avatarName))}</text>` +
+    t
+      .map(
+        (l, i) =>
+          `<text x="60" y="${top + 12 + 15 * i}" font-size="13" font-weight="600" fill="#1f1f1f">${esc(l)}</text>`,
+      )
+      .join('') +
     roleLines +
     `</svg>`;
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
