@@ -46,7 +46,7 @@ import { OrgStore } from './org.store';
             </button>
           } @else {
             <span
-              class="inline-flex h-[30px] w-[30px] shrink-0 items-center justify-center p-0"
+              class="inline-flex size-7.5 shrink-0 items-center justify-center p-0"
             ></span>
           }
           <span
@@ -63,18 +63,18 @@ import { OrgStore } from './org.store';
             <span class="max-w-full shrink-0 min-w-0 overflow-hidden text-ellipsis">
               @for (s of hl(title(node).title); track $index) {
                 @if (s.hit) {
-                  <mark class="bg-[#ffe082] p-0">{{ s.text }}</mark>
+                  <mark class="rounded-[3px] bg-mint px-px text-ink">{{ s.text }}</mark>
                 } @else {
                   {{ s.text }}
                 }
               }
             </span>
             <span
-              class="min-w-0 overflow-hidden text-ellipsis shrink whitespace-nowrap text-[#7e7e7e] text-[13px]"
+              class="min-w-0 overflow-hidden text-ellipsis shrink whitespace-nowrap text-muted text-[0.8125rem]"
             >
               @for (s of hl(title(node).sub); track $index) {
                 @if (s.hit) {
-                  <mark class="bg-[#ffe082] p-0">{{ s.text }}</mark>
+                  <mark class="rounded-[3px] bg-mint px-px text-ink">{{ s.text }}</mark>
                 } @else {
                   {{ s.text }}
                 }
@@ -82,19 +82,19 @@ import { OrgStore } from './org.store';
             </span>
             @if (node.clients?.length) {
               <span
-                class="shrink-0 rounded-[10px] bg-[#0096ad] px-[7px] text-[12px] leading-[18px] text-white"
+                class="shrink-0 rounded-full bg-accent px-[7px] font-semibold text-xs leading-[1.125rem] text-white"
                 [title]="node.clients.join(', ')"
                 >{{ node.clients.length }}</span
               >
             }
             @for (c of matchedClients(node); track c) {
               <span
-                class="min-w-0 shrink overflow-hidden rounded-[4px] bg-[#f1f1f1] px-1.5 text-[12px] text-ellipsis whitespace-nowrap text-[#444]"
+                class="min-w-0 shrink overflow-hidden rounded-lg bg-[#f1f1f1] px-1.5 text-xs text-ellipsis whitespace-nowrap text-[#444]"
               >
                 cliente:
                 @for (s of hl(c); track $index) {
                   @if (s.hit) {
-                    <mark class="bg-[#ffe082] p-0">{{ s.text }}</mark>
+                    <mark class="rounded-[3px] bg-mint px-px text-ink">{{ s.text }}</mark>
                   } @else {
                     {{ s.text }}
                   }
@@ -105,9 +105,9 @@ import { OrgStore } from './org.store';
         </mat-tree-node>
       </mat-tree>
     } @else if (store.filtersActive()) {
-      <p class="px-4 py-6 text-center text-[#7e7e7e]">Nenhuma pessoa corresponde aos filtros</p>
+      <p class="px-4 py-6 text-center text-muted">Nenhuma pessoa corresponde aos filtros</p>
     } @else if (store.query()) {
-      <p class="px-4 py-6 text-center text-[#7e7e7e]">
+      <p class="px-4 py-6 text-center text-muted">
         {{
           others().length || companyHits().length
             ? 'Sem resultados nesta empresa'
@@ -115,14 +115,14 @@ import { OrgStore } from './org.store';
         }}
       </p>
     } @else {
-      <p class="px-4 py-6 text-center text-[#7e7e7e]">Sem dados disponíveis</p>
+      <p class="px-4 py-6 text-center text-muted">Sem dados disponíveis</p>
     }
     @if (companyHits().length) {
-      <section class="border-t border-[#e0e0e0] py-2" aria-label="Empresas">
-        <h3 class="mx-4 mt-0 mb-1 text-[12px] font-bold text-[#7e7e7e]">Empresas</h3>
+      <section class="border-t border-line py-2" aria-label="Empresas">
+        <h3 class="eyebrow mx-4 mt-1 mb-1.5">Empresas</h3>
         @for (name of companyHits(); track name) {
           <button
-            class="flex w-full cursor-pointer items-center gap-1.5 overflow-hidden border-0 bg-transparent px-4 py-1 text-left whitespace-nowrap [font:inherit] hover:bg-[rgba(0,0,0,0.04)]"
+            class="flex w-full cursor-pointer items-center gap-1.5 overflow-hidden border-0 bg-transparent px-4 py-1 text-left whitespace-nowrap [font:inherit] hover:bg-sage/12 active:bg-sage/25"
             type="button"
             (click)="store.openResult(name)"
           >
@@ -133,11 +133,11 @@ import { OrgStore } from './org.store';
       </section>
     }
     @if (others().length) {
-      <section class="border-t border-[#e0e0e0] py-2" aria-label="Noutras empresas">
-        <h3 class="mx-4 mt-0 mb-1 text-[12px] font-bold text-[#7e7e7e]">Noutras empresas</h3>
+      <section class="border-t border-line py-2" aria-label="Noutras empresas">
+        <h3 class="eyebrow mx-4 mt-1 mb-1.5">Noutras empresas</h3>
         @for (m of others(); track m.company + '/' + m.id) {
           <button
-            class="flex w-full cursor-pointer items-baseline gap-1.5 overflow-hidden border-0 bg-transparent px-4 py-1 text-left whitespace-nowrap [font:inherit] hover:bg-[rgba(0,0,0,0.04)]"
+            class="flex w-full cursor-pointer items-baseline gap-1.5 overflow-hidden border-0 bg-transparent px-4 py-1 text-left whitespace-nowrap [font:inherit] hover:bg-sage/12 active:bg-sage/25"
             type="button"
             (click)="store.openResult(m.company, m.id)"
           >
@@ -145,43 +145,43 @@ import { OrgStore } from './org.store';
               m.name
             }}</span>
             <span
-              class="min-w-0 overflow-hidden text-ellipsis shrink whitespace-nowrap text-[#7e7e7e] text-[12px]"
+              class="min-w-0 overflow-hidden text-ellipsis shrink whitespace-nowrap text-muted text-xs"
               >{{ m.role }}</span
             >
-            <span class="ml-auto overflow-hidden text-[12px] text-ellipsis text-[#0096ad]">{{
+            <span class="ml-auto overflow-hidden text-xs text-ellipsis text-accent">{{
               m.company
             }}</span>
           </button>
         }
         @if (moreOthers()) {
-          <p class="mx-4 my-1 text-[12px] text-[#7e7e7e]">Há mais resultados; refine a pesquisa.</p>
+          <p class="mx-4 my-1 text-xs text-muted">Há mais resultados; refine a pesquisa.</p>
         }
       </section>
     }
     <!-- One tooltip for the whole tree, position:fixed (p360-app pattern). -->
     @if (hovered(); as tip) {
       <div
-        class="pointer-events-none fixed z-[2000] max-w-[280px] min-w-[200px] -translate-y-1/2 rounded-lg border border-[#e0e0e0] bg-white px-[14px] py-3 text-[#0d0d0d] shadow-[0_4px_16px_rgba(0,0,0,0.14)] before:absolute before:top-1/2 before:-left-[7px] before:h-3 before:w-3 before:-translate-y-1/2 before:rotate-45 before:border-b before:border-l before:border-[#e0e0e0] before:bg-white before:content-['']"
+        class="pointer-events-none fixed z-[2000] max-w-[280px] min-w-[200px] -translate-y-1/2 popover px-[14px] py-3 text-ink  before:absolute before:top-1/2 before:-left-[7px] before:h-3 before:w-3 before:-translate-y-1/2 before:rotate-45 before:border-b before:border-l before:border-line before:bg-white before:content-['']"
         role="tooltip"
         id="tree-node-tooltip"
         [style.top.px]="tip.y"
         [style.left.px]="tip.x"
       >
-        <p class="m-0 text-[14px] font-bold">Nome</p>
+        <p class="eyebrow m-0">Nome</p>
         <p
-          class="mx-0 mt-0 mb-1.5 text-[13px] leading-[1.4] whitespace-normal text-[#7e7e7e] [word-break:break-word]"
+          class="mx-0 mt-0 mb-1.5 text-[0.8125rem] leading-[1.4] whitespace-normal text-muted [word-break:break-word]"
         >
           {{ tip.node.name }}
         </p>
-        <p class="m-0 text-[14px] font-bold">Cargo</p>
+        <p class="eyebrow m-0">Cargo</p>
         <p
-          class="mx-0 mt-0 mb-1.5 text-[13px] leading-[1.4] whitespace-normal text-[#7e7e7e] [word-break:break-word]"
+          class="mx-0 mt-0 mb-1.5 text-[0.8125rem] leading-[1.4] whitespace-normal text-muted [word-break:break-word]"
         >
           {{ tip.node.role }}
         </p>
-        <p class="m-0 text-[14px] font-bold">Clientes</p>
+        <p class="eyebrow m-0">Clientes</p>
         <p
-          class="mx-0 mt-0 mb-1.5 text-[13px] leading-[1.4] whitespace-normal text-[#7e7e7e] [word-break:break-word]"
+          class="mx-0 mt-0 mb-1.5 text-[0.8125rem] leading-[1.4] whitespace-normal text-muted [word-break:break-word]"
         >
           {{ tip.node.clients?.join(', ') || 'Sem clientes' }}
         </p>
@@ -194,28 +194,33 @@ import { OrgStore } from './org.store';
     mat-tree {
       background: transparent;
     }
-    /* p360-app look: fixed 30px rows, single line, ellipsis (spec 002 FR-001..006). */
+    /* p360-app look: fixed 1.875rem rows (scale with text size), single line, ellipsis (spec 002 FR-001..006). */
     mat-tree-node {
       box-sizing: border-box;
-      height: 30px;
-      min-height: 30px;
+      height: 1.875rem;
+      min-height: 1.875rem;
       padding-right: 4px;
-      font-size: 16px;
+      font-size: 1rem;
       cursor: default;
       user-select: none;
       white-space: nowrap;
       overflow: hidden;
     }
     mat-tree-node:hover {
-      background: rgba(0, 0, 0, 0.04);
+      background: rgb(123 150 105 / 0.12);
+    }
+    /* Feedback on press, not only on release. */
+    mat-tree-node:active {
+      background: rgb(123 150 105 / 0.25);
     }
     mat-tree-node.selected {
-      background: rgba(0, 0, 0, 0.08);
-      box-shadow: inset 3px 0 0 #0096ad;
+      background: rgb(186 200 177 / 0.55);
+      box-shadow: inset 3px 0 0 var(--color-accent);
+      font-weight: 600;
     }
     button[mat-icon-button] {
-      width: 30px;
-      height: 30px;
+      width: 1.875rem;
+      height: 1.875rem;
       padding: 0;
       flex-shrink: 0;
       display: inline-flex;
@@ -224,7 +229,7 @@ import { OrgStore } from './org.store';
     }
     .node-icon {
       flex-shrink: 0;
-      color: #555;
+      color: var(--color-slate);
     }
   `,
 })

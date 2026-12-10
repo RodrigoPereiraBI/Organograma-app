@@ -24,8 +24,8 @@ describe('node-card', () => {
 
   it('name is bold and the role is muted, both escaped', () => {
     const svg = svgOf(nodeCard('A <b>&', 'R "x"'));
-    expect(svg).toContain('font-weight="600" fill="#1f1f1f">A &#60;b&#62;&#38;</text>');
-    expect(svg).toContain('fill="#6b6b6b">R &#34;x&#34;</text>');
+    expect(svg).toContain('font-weight="600" fill="#1f2a1c">A &#60;b&#62;&#38;</text>');
+    expect(svg).toContain('fill="#566a66">R &#34;x&#34;</text>');
     expect(svg).not.toContain('<b>');
   });
 

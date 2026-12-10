@@ -3,9 +3,147 @@
 @import 'tailwindcss/theme.css' layer(theme);
 @import 'tailwindcss/utilities.css' layer(utilities);
 
+/*
+ * "Jade pebble morning" palette. Text colours pass WCAG AA (4.5:1) on white and on the surface;
+ * sage/slate only colour non-text (lines, icons, borders: 3:1).
+ */
+@theme static {
+  --color-forest: #404e3b; /* 8.9:1 on white: primary, text accents */
+  --color-sage: #7b9669; /* edges, highlights, tints */
+  --color-slate: #6c8480; /* field borders, icons */
+  --color-mint: #bac8b1; /* selection, avatars */
+  --color-pebble: #e6e6e6; /* dividers */
+  --color-surface: #f4f6f2; /* side panels, canvas */
+  --color-ink: #1f2a1c; /* body text */
+  /* Roles used by the components. */
+  --color-accent: var(--color-forest);
+  --color-muted: #566a66; /* slate darkened to 5.3:1 on the surface */
+  --color-line: var(--color-pebble);
+  --color-field: var(--color-slate);
+}
+
+html {
+  /* System font first (optical sizing, tracking tables); Material follows it. */
+  --font-ui: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --mat-sys-body-large-font: var(--font-ui);
+  --mat-sys-body-medium-font: var(--font-ui);
+  --mat-sys-body-small-font: var(--font-ui);
+  --mat-sys-label-large-font: var(--font-ui);
+  --mat-sys-label-medium-font: var(--font-ui);
+  --mat-sys-label-small-font: var(--font-ui);
+  --mat-sys-title-large-font: var(--font-ui);
+  --mat-sys-title-medium-font: var(--font-ui);
+  --mat-sys-title-small-font: var(--font-ui);
+  --mat-sys-headline-large-font: var(--font-ui);
+  --mat-sys-headline-medium-font: var(--font-ui);
+  --mat-sys-headline-small-font: var(--font-ui);
+  --mat-sys-display-large-font: var(--font-ui);
+  --mat-sys-display-medium-font: var(--font-ui);
+  --mat-sys-display-small-font: var(--font-ui);
+
+  /* Material (prebuilt azure theme) recoloured to the palette. */
+  --mat-sys-primary: #404e3b;
+  --mat-sys-on-primary: #ffffff;
+  --mat-sys-primary-container: #bac8b1;
+  --mat-sys-on-primary-container: #1f2a1c;
+  --mat-sys-secondary: #566a66;
+  --mat-sys-secondary-container: #dfe7d9;
+  --mat-sys-on-secondary-container: #1f2a1c;
+  --mat-sys-surface-tint: #404e3b;
+  --mat-sys-inverse-primary: #bac8b1;
+  --mat-sys-outline: #6c8480;
+  --mat-sys-outline-variant: #d5ddd0;
+  --mat-sys-on-surface: #1f2a1c;
+  --mat-sys-on-surface-variant: #46534a;
+  --mat-sys-surface: #ffffff;
+  --mat-sys-background: #ffffff;
+  --mat-sys-surface-container-low: #f4f6f2;
+  --mat-sys-surface-container: #eef2eb;
+  --mat-sys-surface-container-high: #e6ebe2;
+  --mat-sys-surface-container-highest: #dfe5da;
+}
+
 html,
 body {
   height: 100%;
   margin: 0;
-  font-family: Roboto, sans-serif;
+  font-family: var(--font-ui);
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+@layer components {
+  /* Floating controls over the diagram: a translucent material, content shows through. */
+  .glass {
+    background: rgb(255 255 255 / 0.72);
+    backdrop-filter: blur(20px) saturate(180%);
+    border: 1px solid rgb(255 255 255 / 0.7);
+    box-shadow:
+      0 1px 2px rgb(31 42 28 / 0.06),
+      0 8px 24px rgb(31 42 28 / 0.1);
+  }
+  /* Popovers: solid, a touch of depth. */
+  .popover {
+    background: #fff;
+    border: 1px solid var(--color-line);
+    border-radius: 0.75rem;
+    box-shadow:
+      0 2px 4px rgb(31 42 28 / 0.06),
+      0 12px 32px rgb(31 42 28 / 0.14);
+  }
+  /* Small section labels: uppercase + positive tracking for legibility at small size. */
+  .eyebrow {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+}
+
+/* Toggle groups as a segmented control: tinted track, white raised thumb on the choice. */
+html {
+  --mat-button-toggle-height: 2.125rem;
+  --mat-button-toggle-background-color: transparent;
+  --mat-button-toggle-divider-color: transparent;
+  --mat-button-toggle-selected-state-background-color: #fff;
+  --mat-button-toggle-selected-state-text-color: var(--color-ink);
+  --mat-button-toggle-text-color: var(--color-muted);
+}
+.mat-button-toggle-group.mat-button-toggle-group-appearance-standard {
+  border: 0;
+  padding: 3px;
+  gap: 2px;
+  background: rgb(108 132 128 / 0.14);
+}
+.mat-button-toggle-group-appearance-standard .mat-button-toggle {
+  border-radius: 9999px;
+  font-weight: 500;
+}
+.mat-button-toggle-group-appearance-standard .mat-button-toggle-checked {
+  box-shadow:
+    0 1px 2px rgb(31 42 28 / 0.12),
+    0 2px 6px rgb(31 42 28 / 0.08);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass {
+    background: #fff;
+    backdrop-filter: none;
+    border-color: var(--color-line);
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --color-accent: #1f2a1c;
+    --color-muted: #3b4a45;
+    --color-line: #6c8480;
+    --color-field: #3b4a45;
+  }
+  .glass {
+    background: #fff;
+    backdrop-filter: none;
+    border-color: #3b4a45;
+  }
 }

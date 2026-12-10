@@ -51,21 +51,21 @@ export function nodeCard(title: string, sub: string, avatarName = title): string
   const r = wrap(sub, ROLE_CHARS, 3 - t.length);
   // Vertically centre the text block: 15px per title line + 13px per sub line.
   const top = (CARD_H - (15 * t.length + 13 * r.length)) / 2;
-  const font = `font-family="Roboto, 'Segoe UI', Arial, sans-serif"`;
+  const font = `font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"`;
   const roleLines = r
     .map(
       (l, i) =>
-        `<text x="60" y="${top + 15 * t.length + 13 + 13 * i}" font-size="11" fill="#6b6b6b">${esc(l)}</text>`,
+        `<text x="60" y="${top + 15 * t.length + 13 + 13 * i}" font-size="11" fill="#566a66">${esc(l)}</text>`,
     )
     .join('');
   const svg =
     `<svg xmlns="http://www.w3.org/2000/svg" width="${CARD_W}" height="${CARD_H}" ${font}>` +
-    `<circle cx="30" cy="32" r="17" fill="#0096ad"/>` +
-    `<text x="30" y="36.5" font-size="12" font-weight="600" fill="#fff" text-anchor="middle">${esc(initials(avatarName))}</text>` +
+    `<circle cx="30" cy="32" r="17" fill="#bac8b1"/>` +
+    `<text x="30" y="36.5" font-size="12" font-weight="700" fill="#404e3b" text-anchor="middle">${esc(initials(avatarName))}</text>` +
     t
       .map(
         (l, i) =>
-          `<text x="60" y="${top + 12 + 15 * i}" font-size="13" font-weight="600" fill="#1f1f1f">${esc(l)}</text>`,
+          `<text x="60" y="${top + 12 + 15 * i}" font-size="13" font-weight="600" fill="#1f2a1c">${esc(l)}</text>`,
       )
       .join('') +
     roleLines +
