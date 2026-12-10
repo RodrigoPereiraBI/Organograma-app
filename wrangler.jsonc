@@ -3,9 +3,9 @@
   "name": "organigrama-app",
   "compatibility_date": "2026-12-08",
   "observability": { "enabled": true },
-  // Offline until access is protected: the data has real people's contacts. Set both to true to reopen.
-  "workers_dev": false,
-  "preview_urls": false,
+  // Public: the app ships no company data; the company list file is shared inside the company only.
+  "workers_dev": true,
+  "preview_urls": true,
   // Only the browser build: dist/ also holds licences and prerender metadata.
   "assets": { "directory": "./dist/organigrama-app/browser" }
 }
