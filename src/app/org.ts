@@ -5,6 +5,9 @@ export interface OrgNode {
   clients?: string[];
   children?: OrgNode[];
   info?: Record<string, string>; // free key → value pairs shown in the detail panel
+  phone?: string;
+  email?: string; // shown only when isEmail (spec 007 FR-003)
+  category?: string; // only the root's counts: the company's category (spec 007 R1)
 }
 
 export interface OrgIndex {
@@ -63,9 +66,26 @@ export function parseInput(text: string): { root: OrgNode; warnings: string[] } 
   } catch (e) {
     throw new Error(`JSON inválido: ${(e as Error).message}`);
   }
-  if (!isDrawio(data)) return { root: validateOrg(data), warnings: [] };
+  if (!isDrawio(data)) {
+    const root = validateOrg(data);
+    return { root, warnings: emailWarnings(root) };
+  }
   const { root, warnings } = fromDrawio(data);
-  return { root: validateOrg(root), warnings };
+  return { root: validateOrg(root), warnings: [...warnings, ...emailWarnings(root)] };
+}
+
+export const isEmail = (v: string): boolean => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
+
+/** One note per filled-in email with a bad format; the tree is left as is (spec 007 R3). */
+export function emailWarnings(root: OrgNode): string[] {
+  const out: string[] = [];
+  const walk = (n: OrgNode): void => {
+    if (n.email?.trim() && !isEmail(n.email))
+      out.push(`Email inválido em "${n.name}" (${n.id}): "${n.email}". Não é mostrado.`);
+    childrenOf(n).forEach(walk);
+  };
+  walk(root);
+  return out;
 }
 
 export const parseOrg = (text: string): OrgNode => parseInput(text).root;
@@ -84,6 +104,9 @@ export function validateOrg(data: unknown): OrgNode {
     seen.add(id);
     for (const f of ['name', 'role'])
       if (typeof n[f] !== 'string') throw new Error(`Nó "${id}": "${f}" tem de ser texto.`);
+    for (const f of ['phone', 'email', 'category'])
+      if (n[f] !== undefined && typeof n[f] !== 'string')
+        throw new Error(`Nó "${id}": "${f}" tem de ser texto.`);
     const clients = n['clients'];
     if (
       clients !== undefined &&
@@ -220,7 +243,7 @@ export function treePositions(
 /** mailto:/tel: link for an info value that is an email or a phone number, else null (spec 003 FR-012). */
 export function infoHref(value: string): string | null {
   const v = value.trim();
-  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return `mailto:${v}`;
+  if (isEmail(v)) return `mailto:${v}`;
   if (/^[+\d\s()-]+$/.test(v) && (v.match(/\d/g)?.length ?? 0) >= 6)
     return `tel:${v.replace(/[^\d+]/g, '')}`;
   return null;

@@ -1,4 +1,13 @@
-import { Company, companyName, otherMatches, readStored, upsert } from './companies';
+import {
+  categoryOf,
+  Company,
+  companyName,
+  filterGroups,
+  groupByCategory,
+  otherMatches,
+  readStored,
+  upsert,
+} from './companies';
 import { OrgNode } from './org';
 
 const person = (id: string, name: string, role = 'R', children?: OrgNode[]): OrgNode => ({
@@ -75,5 +84,38 @@ describe('companies — otherMatches', () => {
   it('respects the limit and an empty query', () => {
     expect(otherMatches(list, null, 'nun', 2)).toHaveLength(2);
     expect(otherMatches(list, null, '')).toEqual([]);
+  });
+});
+
+describe('companies — categories (spec 007)', () => {
+  const cat = (name: string, category?: string): Company =>
+    co(name, { ...person('ceo', name), ...(category !== undefined ? { category } : {}) });
+
+  it('categoryOf trims; missing, empty or blank is null', () => {
+    expect(categoryOf(cat('a', ' Banca '))).toBe('Banca');
+    expect(categoryOf(cat('a'))).toBeNull();
+    expect(categoryOf(cat('a', ''))).toBeNull();
+    expect(categoryOf(cat('a', '   '))).toBeNull();
+  });
+
+  it('groupByCategory: case/space-insensitive, first label wins, pt order, null last', () => {
+    const list = [
+      cat('x'),
+      cat('s', 'Saúde'),
+      cat('b1', 'Banca'),
+      cat('b2', 'banca '),
+      cat('e', 'Água'),
+    ];
+    const g = groupByCategory(list);
+    expect(g.map((x) => x.label)).toEqual(['Água', 'Banca', 'Saúde', null]);
+    expect(g[1].companies.map((c) => c.name)).toEqual(['b1', 'b2']);
+    expect(g[3].companies.map((c) => c.name)).toEqual(['x']);
+  });
+
+  it('filterGroups: null or unknown key keeps all; a known key keeps its group', () => {
+    const g = groupByCategory([cat('b', 'Banca'), cat('x')]);
+    expect(filterGroups(g, null)).toBe(g);
+    expect(filterGroups(g, 'gone')).toBe(g);
+    expect(filterGroups(g, 'banca').map((x) => x.label)).toEqual(['Banca']);
   });
 });

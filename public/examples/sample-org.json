@@ -2,11 +2,15 @@
   "id": "ceo",
   "name": "Ana Silva",
   "role": "CEO",
+  "category": "Tecnologia",
+  "email": "ana.silva@exemplo.pt",
+  "phone": "+351 912 345 678",
   "children": [
     {
       "id": "cto",
       "name": "Rui Costa",
       "role": "CTO",
+      "email": "rui.costa@exemplo.pt",
       "children": [
         {
           "id": "eng1",

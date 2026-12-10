@@ -74,3 +74,38 @@ export function otherMatches(
   for (const c of companies) if (c.name !== current) walk(c.name, c.root);
   return out;
 }
+
+export interface CategoryGroup {
+  label: string | null; // null = "Sem categoria"
+  companies: Company[];
+}
+
+/** The company's category: the root's `category`, trimmed; blank is null (spec 007 R2). */
+export const categoryOf = (c: Company): string | null => c.root.category?.trim() || null;
+
+export const categoryKey = (label: string): string => label.trim().toLowerCase();
+
+/** Groups by category key (first spelling is the label), alphabetical in pt, "no category" last. */
+export function groupByCategory(companies: Company[]): CategoryGroup[] {
+  const byKey = new Map<string | null, CategoryGroup>();
+  for (const c of companies) {
+    const label = categoryOf(c);
+    const key = label === null ? null : categoryKey(label);
+    const g = byKey.get(key) ?? { label, companies: [] };
+    g.companies.push(c);
+    byKey.set(key, g);
+  }
+  return [...byKey.values()].sort((a, b) =>
+    a.label === null
+      ? 1
+      : b.label === null
+        ? -1
+        : a.label.localeCompare(b.label, 'pt', { sensitivity: 'base' }),
+  );
+}
+
+/** Only the group with this key; a null or vanished key keeps every group. */
+export function filterGroups(groups: CategoryGroup[], key: string | null): CategoryGroup[] {
+  const hit = groups.filter((g) => g.label !== null && categoryKey(g.label) === key);
+  return hit.length ? hit : groups;
+}

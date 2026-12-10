@@ -76,3 +76,23 @@ describe('OrgStore — companies (spec 004)', () => {
     expect(s.warnings()).toEqual(['Os dados guardados estavam ilegíveis e foram ignorados.']);
   });
 });
+
+describe('OrgStore — category filter (spec 007)', () => {
+  beforeEach(() => localStorage.clear());
+  const withCat = (name: string, category?: string) =>
+    JSON.stringify({ id: 'ceo', name, role: 'CEO', ...(category ? { category } : {}) });
+
+  it('filtering away the company on screen switches to the first one left', () => {
+    const s = fresh();
+    s.load(withCat('A', 'Banca'), 'a.json');
+    s.load(withCat('B', 'banca'), 'b.json');
+    s.load(withCat('C'), 'c.json');
+    expect(s.current()).toBe('c');
+    s.setCategoryFilter('banca');
+    expect(s.current()).toBe('a');
+    expect(s.visibleGroups().map((g) => g.label)).toEqual(['Banca']);
+    s.setCategoryFilter(null);
+    expect(s.visibleGroups().map((g) => g.label)).toEqual(['Banca', null]);
+    expect(s.current()).toBe('a');
+  });
+});

@@ -1,7 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { countBelow, infoHref } from './org';
+import { countBelow, infoHref, isEmail } from './org';
 import { OrgStore } from './org.store';
 
 @Component({
@@ -27,6 +27,22 @@ import { OrgStore } from './org.store';
           <mat-icon>close</mat-icon>
         </button>
       </header>
+
+      @if (contacts().length) {
+        <h3>Contactos</h3>
+        <dl class="m-0">
+          @for (kv of contacts(); track kv[0]) {
+            <dt class="mt-1.5 text-[12px] text-[#7e7e7e]">{{ kv[0] }}</dt>
+            <dd class="m-0 [word-break:break-word]">
+              @if (href(kv[1]); as h) {
+                <a class="text-[#0096ad]" [href]="h">{{ kv[1] }}</a>
+              } @else {
+                {{ kv[1] }}
+              }
+            </dd>
+          }
+        </dl>
+      }
 
       <h3>Clientes</h3>
       @if (n.clients?.length) {
@@ -103,5 +119,13 @@ export class DetailPanel {
     return n ? countBelow(n) : 0;
   });
   protected readonly href = infoHref;
+  /** Only valid emails and non-blank phones (spec 007 FR-005/FR-006). */
+  protected readonly contacts = computed(() => {
+    const n = this.store.selected();
+    const out: [string, string][] = [];
+    if (n?.email && isEmail(n.email)) out.push(['Email', n.email.trim()]);
+    if (n?.phone?.trim()) out.push(['Telefone', n.phone.trim()]);
+    return out;
+  });
   protected readonly info = computed(() => Object.entries(this.store.selected()?.info ?? {}));
 }

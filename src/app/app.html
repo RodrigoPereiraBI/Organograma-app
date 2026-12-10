@@ -3,6 +3,24 @@
   <app-json-loader />
   @if (store.companies().length) {
     <div class="flex items-center gap-1">
+      @if (store.hasCategories()) {
+        <select
+          class="h-9 max-w-[160px] rounded-[4px] border border-[#c4c4c4] bg-white px-2 text-ellipsis [font:inherit] focus:border-[#0096ad] focus:outline-none"
+          aria-label="Categoria"
+          title="Filtrar empresas por categoria"
+          (change)="store.setCategoryFilter(cat.value || null)"
+          #cat
+        >
+          <option value="" [selected]="store.categoryFilter() === null">Todas</option>
+          @for (g of store.groups(); track g.label) {
+            @if (g.label !== null) {
+              <option [value]="key(g.label)" [selected]="key(g.label) === store.categoryFilter()">
+                {{ g.label }}
+              </option>
+            }
+          }
+        </select>
+      }
       <select
         class="h-9 max-w-[220px] rounded-[4px] border border-[#c4c4c4] bg-white px-2 text-ellipsis [font:inherit] focus:border-[#0096ad] focus:outline-none"
         aria-label="Empresa"
@@ -11,8 +29,20 @@
         (change)="store.switchTo(pick.value)"
         #pick
       >
-        @for (c of store.companies(); track c.name) {
-          <option [value]="c.name" [selected]="c.name === store.current()">{{ c.name }}</option>
+        @if (store.hasCategories()) {
+          @for (g of store.visibleGroups(); track g.label) {
+            <optgroup [label]="g.label ?? 'Sem categoria'">
+              @for (c of g.companies; track c.name) {
+                <option [value]="c.name" [selected]="c.name === store.current()">
+                  {{ c.name }}
+                </option>
+              }
+            </optgroup>
+          }
+        } @else {
+          @for (c of store.companies(); track c.name) {
+            <option [value]="c.name" [selected]="c.name === store.current()">{{ c.name }}</option>
+          }
         }
       </select>
       <button

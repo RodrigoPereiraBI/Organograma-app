@@ -1,5 +1,13 @@
 import { computed, effect, Injectable, signal, untracked } from '@angular/core';
-import { Company, companyName, readStored, STORAGE_KEY, upsert } from './companies';
+import {
+  Company,
+  companyName,
+  filterGroups,
+  groupByCategory,
+  readStored,
+  STORAGE_KEY,
+  upsert,
+} from './companies';
 import { buildIndex, filterTree, OrgNode, parseInput, path } from './org';
 
 /** Single source of truth: the loaded companies. Everything else is derived (spec 004). */
@@ -18,6 +26,12 @@ export class OrgStore {
   readonly warnings = signal<string[]>([]);
   /** Detail panel visibility; closing it keeps the selection (FR-027). */
   readonly detailOpen = signal(false);
+
+  /** Category key picked in the company menu; null = all (spec 007). Not saved. */
+  readonly categoryFilter = signal<string | null>(null);
+  readonly groups = computed(() => groupByCategory(this.companies()));
+  readonly hasCategories = computed(() => this.groups().some((g) => g.label !== null));
+  readonly visibleGroups = computed(() => filterGroups(this.groups(), this.categoryFilter()));
 
   readonly index = computed(() => {
     const r = this.root();
@@ -94,6 +108,14 @@ export class OrgStore {
     this.current.set(rest[Math.min(i, rest.length - 1)]?.name ?? null);
     this.selectedId.set(null);
     this.detailOpen.set(false);
+  }
+
+  /** Filters the company menu; if the company on screen is filtered away, shows the first one left. */
+  setCategoryFilter(key: string | null): void {
+    this.categoryFilter.set(key);
+    const visible = this.visibleGroups().flatMap((g) => g.companies);
+    if (!visible.some((c) => c.name === this.current()) && visible[0])
+      this.switchTo(visible[0].name);
   }
 
   select(id: string): void {

@@ -1,6 +1,7 @@
 import {
   buildIndex,
   countBelow,
+  emailWarnings,
   filterTree,
   highlight,
   idsOf,
@@ -9,6 +10,8 @@ import {
   parseOrg,
   path,
   infoHref,
+  isEmail,
+  parseInput,
   toElements,
   treePositions,
 } from './org';
@@ -209,5 +212,50 @@ describe('treePositions', () => {
     ['Lisboa', null],
   ])('infoHref(%s)', (v, href) => {
     expect(infoHref(v)).toBe(href);
+  });
+});
+
+describe('phone / email / category (spec 007)', () => {
+  const node = (extra: object) => JSON.stringify({ id: 'a', name: 'A', role: 'R', ...extra });
+
+  it('files without the new fields load as before, with no warnings', () => {
+    expect(parseInput(node({}))).toEqual({ root: { id: 'a', name: 'A', role: 'R' }, warnings: [] });
+  });
+  it('accepts text values', () => {
+    const r = parseOrg(node({ phone: '+351 1', email: 'a@b.pt', category: 'Banca' }));
+    expect([r.phone, r.email, r.category]).toEqual(['+351 1', 'a@b.pt', 'Banca']);
+  });
+  it.each(['phone', 'email', 'category'])('rejects a non-text %s', (f) => {
+    expect(() => parseOrg(node({ [f]: 123 }))).toThrow(`Nó "a": "${f}" tem de ser texto.`);
+  });
+
+  it.each([
+    ['ana@empresa.pt', true],
+    ['  ana@empresa.pt ', true],
+    ['ana@', false],
+    ['ana empresa.pt', false],
+    ['ana@empresa', false],
+  ])('isEmail(%j) = %s', (v, ok) => {
+    expect(isEmail(v)).toBe(ok);
+  });
+
+  it('emailWarnings: one per invalid email, none for empty, valid or missing', () => {
+    const root: OrgNode = {
+      id: 'r',
+      name: 'Raiz',
+      role: 'R',
+      email: 'ok@x.pt',
+      children: [
+        { id: 'b', name: 'Bad', role: 'R', email: 'ana@' },
+        { id: 'e', name: 'Empty', role: 'R', email: '  ' },
+        { id: 'm', name: 'Missing', role: 'R' },
+      ],
+    };
+    expect(emailWarnings(root)).toEqual(['Email inválido em "Bad" (b): "ana@". Não é mostrado.']);
+  });
+  it('parseInput returns the warning and leaves the tree as is', () => {
+    const { root, warnings } = parseInput(node({ email: 'ana@' }));
+    expect(root.email).toBe('ana@');
+    expect(warnings).toEqual(['Email inválido em "A" (a): "ana@". Não é mostrado.']);
   });
 });

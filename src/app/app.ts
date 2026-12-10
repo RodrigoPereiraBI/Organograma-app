@@ -2,6 +2,7 @@ import { Component, effect, ElementRef, inject, untracked, viewChild } from '@an
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { Breadcrumb } from './breadcrumb';
+import { categoryKey } from './companies';
 import { DetailPanel } from './detail-panel';
 import { JsonLoader } from './json-loader';
 import { OrgStore } from './org.store';
@@ -16,6 +17,7 @@ import { OrgTree } from './org-tree';
 })
 export class App {
   protected readonly store = inject(OrgStore);
+  protected readonly key = categoryKey;
   private readonly search = viewChild.required<ElementRef<HTMLInputElement>>('search');
   private timer?: ReturnType<typeof setTimeout>;
 
