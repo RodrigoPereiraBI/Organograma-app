@@ -9,7 +9,7 @@ import { OrgStore } from './org.store';
     <nav class="flex min-h-9 flex-wrap items-center gap-1 px-4 py-1" aria-label="Caminho">
       @for (n of store.selectedPath(); track n.id; let last = $last) {
         <button
-          class="inline-flex max-w-[240px] cursor-pointer items-center gap-1.5 rounded-[4px] border-0 bg-white px-2 py-0.5 whitespace-nowrap [font:inherit] hover:bg-[rgba(0,0,0,0.06)] data-current:font-medium"
+          class="inline-flex max-w-[240px] cursor-pointer items-center gap-1.5 rounded-full border-0 bg-transparent px-2.5 py-1 whitespace-nowrap text-ink [font:inherit] hover:bg-sage/12 active:bg-sage/25 data-current:bg-white data-current:font-semibold data-current:text-forest data-current:shadow-[0_1px_3px_rgb(31_42_28/0.12)]"
           type="button"
           [attr.data-current]="last || null"
           [title]="n.role ? n.name + ' (' + n.role + ')' : n.name"
@@ -24,21 +24,21 @@ import { OrgStore } from './org.store';
           </span>
         </button>
         @if (!last) {
-          <span class="text-[#7e7e7e]" aria-hidden="true">›</span>
+          <span class="text-muted" aria-hidden="true">›</span>
         }
       } @empty {
-        <span class="text-[#7e7e7e]">Nenhuma pessoa selecionada</span>
+        <span class="text-muted">Nenhuma pessoa selecionada</span>
       }
     </nav>
   `,
   // Material override: mat-icon's own unlayered styles win over Tailwind utilities.
   styles: `
     mat-icon {
-      font-size: 16px;
-      width: 16px;
-      height: 16px;
+      font-size: 1rem;
+      width: 1rem;
+      height: 1rem;
       flex-shrink: 0;
-      color: #555;
+      color: var(--color-slate);
     }
   `,
 })

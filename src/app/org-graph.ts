@@ -16,7 +16,7 @@ import { CARD_H, CARD_W } from './node-card';
 import { cardOf, idsOf, stacksChildren, toElements, treePositions } from './org';
 import { OrgStore } from './org.store';
 
-const ACCENT = '#0096ad';
+const ACCENT = '#404e3b'; // = --color-accent; Cytoscape cannot read CSS vars
 /** x offset (from the boss centre) where stacked-view lines leave the boss box. */
 const STACK_SRC_X = -CARD_W / 2 + 20;
 
@@ -29,7 +29,8 @@ const STYLE: StylesheetJson = [
       height: CARD_H,
       'background-color': '#fff',
       'border-width': 1,
-      'border-color': '#d6d6d6',
+      'border-color': '#d5ddd0',
+      'corner-radius': '12px',
       // Name + role are drawn by the card image (node-card.ts), so the name can stand out.
       'background-image': 'data(image)',
       'background-width': CARD_W,
@@ -42,14 +43,18 @@ const STYLE: StylesheetJson = [
       'curve-style': 'taxi',
       'taxi-direction': 'downward',
       width: 1.5,
-      'line-color': '#b0b0b0',
+      'line-color': '#bac8b1',
     },
   },
-  { selector: 'node.path', style: { 'border-color': ACCENT, 'border-width': 2 } },
-  { selector: 'edge.path', style: { 'line-color': ACCENT, width: 2 } },
+  { selector: 'node.path', style: { 'border-color': '#7b9669', 'border-width': 2 } },
+  { selector: 'edge.path', style: { 'line-color': '#7b9669', width: 2.5 } },
   {
     selector: 'node.selected',
-    style: { 'border-color': ACCENT, 'border-width': 3, 'background-color': '#e6f5f7' },
+    style: {
+      'border-color': ACCENT,
+      'border-width': 2.5,
+      'background-color': '#eef2eb',
+    },
   },
   {
     // Stacked view (FR-030): an L from the boss's lower-left down to the report's left edge.
@@ -64,7 +69,7 @@ const STYLE: StylesheetJson = [
       'segment-distances': 'data(sd)',
     },
   },
-  { selector: '.faded', style: { opacity: 0.2 } },
+  { selector: '.faded', style: { opacity: 0.18 } },
 ];
 
 const STACK_KEY = 'orgchart.stack';
@@ -77,9 +82,9 @@ const STACK_KEY = 'orgchart.stack';
   template: `
     <div #cy class="cy"></div>
     @if (store.root()) {
-      <div class="absolute top-2 right-2 flex gap-2">
+      <div class="glass absolute top-3 right-3 flex items-center gap-1 rounded-2xl p-1.5">
         <mat-button-toggle-group
-          aria-label="Título"
+          aria-label="TÃ­tulo"
           hideSingleSelectionIndicator
           [value]="store.titleBy()"
           (change)="store.titleBy.set($event.value)"
@@ -88,7 +93,7 @@ const STACK_KEY = 'orgchart.stack';
           <mat-button-toggle value="role">Cargo</mat-button-toggle>
         </mat-button-toggle-group>
         <button
-          mat-stroked-button
+          mat-button
           type="button"
           [class.on]="stack()"
           [attr.aria-pressed]="stack()"
@@ -96,25 +101,26 @@ const STACK_KEY = 'orgchart.stack';
         >
           <mat-icon>view_agenda</mat-icon> Empilhar subordinados
         </button>
-        <button mat-stroked-button type="button" (click)="fit()">
+        <button mat-button type="button" (click)="fit()">
           <mat-icon>fit_screen</mat-icon> Enquadrar
         </button>
       </div>
     }
   `,
   // Not Tailwind: Cytoscape injects an unlayered "position: relative" on its container, and
-  // mat-stroked-button sets its own unlayered background and colour; both win over utilities.
+  // mat-button sets its own unlayered background and colour; both win over utilities.
   styles: `
+    /* Dot grid on the morning surface: gives the canvas depth without competing with cards. */
     .cy {
       position: absolute;
       inset: 0;
-    }
-    button {
-      background: #fff;
+      background-color: var(--color-surface);
+      background-image: radial-gradient(rgb(108 132 128 / 0.22) 1px, transparent 1px);
+      background-size: 20px 20px;
     }
     button.on {
-      background: #e6f5f7;
-      color: #0096ad;
+      background: var(--color-mint);
+      color: var(--color-ink);
     }
   `,
 })
@@ -189,8 +195,8 @@ export class OrgGraph {
   }
 
   /**
-   * Marks boss → report edges of stacked groups and gives each its corner: the bend point
-   * (source x, target y) expressed as segment weight/distance along the source→target line.
+   * Marks boss â†’ report edges of stacked groups and gives each its corner: the bend point
+   * (source x, target y) expressed as segment weight/distance along the sourceâ†’target line.
    */
   private layoutStacked(cy: Core, pos: Record<string, { x: number; y: number }>): void {
     const byId = this.store.index()?.byId;
@@ -198,7 +204,7 @@ export class OrgGraph {
       const boss = byId?.get(e.source().id());
       if (!boss || !stacksChildren(boss)) return;
       // Corner C = (where the line leaves the boss, report's centre y), relative to the
-      // boss-centre → report-centre line, as Cytoscape segment weight/distance expect.
+      // boss-centre â†’ report-centre line, as Cytoscape segment weight/distance expect.
       const s = pos[e.source().id()];
       const t = pos[e.target().id()];
       const dx = t.x - s.x;
@@ -255,7 +261,9 @@ export class OrgGraph {
     if (animate)
       requestAnimationFrame(() => {
         cy.resize();
-        cy.animate({ center: { eles: node } }, { duration: 300 });
+        // Reduced motion: jump instead of gliding (no vestibular pan).
+        const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        cy.animate({ center: { eles: node } }, { duration: still ? 0 : 300 });
       });
   }
 

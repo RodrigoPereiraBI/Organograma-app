@@ -43,9 +43,16 @@ import { PeopleList } from './people-list';
 export class App {
   protected readonly store = inject(OrgStore);
   private readonly search = viewChild.required<ElementRef<HTMLInputElement>>('search');
+  private readonly category = viewChild<ElementRef<HTMLInputElement>>('cat');
   private timer?: ReturnType<typeof setTimeout>;
 
   constructor() {
+    // Category field opens focused and selected, ready to type.
+    effect(() => {
+      const el = this.category()?.nativeElement;
+      el?.focus();
+      el?.select();
+    });
     // A load clears the query; mirror that in the box. Switching company keeps it (spec 004 R2).
     effect(() => {
       if (this.store.query()) return;
@@ -58,10 +65,19 @@ export class App {
 
   /** Organization-level edits (spec 008 FR-007, FR-015, FR-016); person edits live in the detail panel. */
   protected editCategory(): void {
+    const c = this.store.current();
+    if (c) this.store.editing.set({ kind: 'category', id: c });
+  }
+
+  protected readonly currentCategory = computed(() => {
     const c = this.store.company();
-    if (!c) return;
-    const v = prompt('Categoria da organização (vazio = sem categoria):', categoryOf(c) ?? '');
-    if (v !== null) this.store.setCategory(v);
+    return (c && categoryOf(c)) ?? '';
+  });
+
+  /** Removing a whole company cannot be undone: confirm (Apple: confirm only the irreversible). */
+  protected removeCompany(): void {
+    const c = this.store.current();
+    if (c && confirm(`Remover a empresa «${c}»? Esta ação não pode ser anulada.`)) this.store.remove(c);
   }
 
   protected download(): void {
