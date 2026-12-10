@@ -9,10 +9,11 @@ import {
   viewChild,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatIconModule } from '@angular/material/icon';
 import type { Core, StylesheetJson } from 'cytoscape';
 import { CARD_H, CARD_W } from './node-card';
-import { idsOf, stacksChildren, toElements, treePositions } from './org';
+import { cardOf, idsOf, stacksChildren, toElements, treePositions } from './org';
 import { OrgStore } from './org.store';
 
 const ACCENT = '#0096ad';
@@ -71,12 +72,21 @@ const STACK_KEY = 'orgchart.stack';
 /** Read-only org diagram (spec 002 US2/US3). All state comes from OrgStore. */
 @Component({
   selector: 'app-org-graph',
-  imports: [MatButtonModule, MatIconModule],
+  imports: [MatButtonModule, MatButtonToggleModule, MatIconModule],
   host: { class: 'relative block h-full' },
   template: `
     <div #cy class="cy"></div>
     @if (store.root()) {
       <div class="absolute top-2 right-2 flex gap-2">
+        <mat-button-toggle-group
+          aria-label="Título"
+          hideSingleSelectionIndicator
+          [value]="store.titleBy()"
+          (change)="store.titleBy.set($event.value)"
+        >
+          <mat-button-toggle value="name">Nome</mat-button-toggle>
+          <mat-button-toggle value="role">Cargo</mat-button-toggle>
+        </mat-button-toggle-group>
         <button
           mat-stroked-button
           type="button"
@@ -137,7 +147,7 @@ export class OrgGraph {
         const cy = await this.ensureCy();
         if (this.store.root() !== root) return; // a newer load won the race
         cy.elements().remove();
-        cy.add(toElements(root));
+        cy.add(toElements(root, untracked(this.store.titleBy)));
         const pos = treePositions(root, undefined, undefined, stack);
         if (stack) this.layoutStacked(cy, pos);
         cy.layout({
@@ -149,6 +159,17 @@ export class OrgGraph {
         this.applySelection(false);
         this.applyFilter();
       });
+    });
+
+    // Title mode (spec 009): swap only the card images, so zoom/pan/selection stay put.
+    effect(() => {
+      const mode = this.store.titleBy();
+      untracked(() =>
+        this.cy?.nodes().forEach((n) => {
+          const node = this.store.index()?.byId.get(n.id());
+          if (node) n.data('image', cardOf(node, mode));
+        }),
+      );
     });
 
     // Selection from anywhere: highlight node + path to root, centre it (FR-018).

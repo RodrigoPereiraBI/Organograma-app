@@ -12,6 +12,7 @@ import {
   infoHref,
   isEmail,
   parseInput,
+  titleOf,
   toElements,
   treePositions,
 } from './org';
@@ -257,5 +258,21 @@ describe('phone / email / category (spec 007)', () => {
     const { root, warnings } = parseInput(node({ email: 'ana@' }));
     expect(root.email).toBe('ana@');
     expect(warnings).toEqual(['Email inválido em "A" (a): "ana@". Não é mostrado.']);
+  });
+});
+
+describe('titleOf / toElements by role (spec 009)', () => {
+  const n: OrgNode = { id: 'a', name: 'Ana Silva', role: 'CEO' };
+  it('name mode keeps name as title; role mode swaps', () => {
+    expect(titleOf(n, 'name')).toEqual({ title: 'Ana Silva', sub: 'CEO' });
+    expect(titleOf(n, 'role')).toEqual({ title: 'CEO', sub: 'Ana Silva' });
+  });
+  it('no role (empty or blank) keeps the name as title in role mode', () => {
+    expect(titleOf({ ...n, role: '' }, 'role').title).toBe('Ana Silva');
+    expect(titleOf({ ...n, role: '  ' }, 'role').title).toBe('Ana Silva');
+  });
+  it('toElements in role mode draws different cards', () => {
+    const img = (m: 'name' | 'role') => toElements(SAMPLE, m)[0].data['image'];
+    expect(img('role')).not.toBe(img('name'));
   });
 });

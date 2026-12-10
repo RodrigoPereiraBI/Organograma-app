@@ -9,7 +9,7 @@ import {
   upsert,
 } from './companies';
 import { applyEdits, CompanyEdits, diffFields, PersonFields } from './edits';
-import { buildIndex, filterTree, OrgNode, parseInput, path } from './org';
+import { buildIndex, filterTree, OrgNode, parseInput, path, TitleBy } from './org';
 
 /** The edit action open in the left panel (spec 008, research R5). */
 export interface Editing {
@@ -20,6 +20,8 @@ export interface Editing {
 const UNSAVED = 'Há uma edição por guardar. Continuar?';
 
 /** Single source of truth: the loaded companies. Everything else is derived (spec 004). */
+const TITLE_KEY = 'orgchart.title';
+
 @Injectable({ providedIn: 'root' })
 export class OrgStore {
   readonly companies = signal<Company[]>([]);
@@ -47,6 +49,9 @@ export class OrgStore {
 
   /** Category key picked in the company menu; null = all (spec 007). Not saved. */
   readonly categoryFilter = signal<string | null>(null);
+
+  /** Node title: name or role (spec 009); remembered in this browser, not part of the data. */
+  readonly titleBy = signal<TitleBy>(localStorage.getItem(TITLE_KEY) === 'role' ? 'role' : 'name');
   readonly groups = computed(() => groupByCategory(this.companies()));
   readonly hasCategories = computed(() => this.groups().some((g) => g.label !== null));
   readonly visibleGroups = computed(() => filterGroups(this.groups(), this.categoryFilter()));
@@ -77,6 +82,7 @@ export class OrgStore {
     this.companies.set(stored.companies);
     this.current.set(stored.companies[0]?.name ?? null);
     this.warnings.set(stored.warnings);
+    effect(() => localStorage.setItem(TITLE_KEY, this.titleBy()));
 
     effect(() => {
       const list = this.companies();

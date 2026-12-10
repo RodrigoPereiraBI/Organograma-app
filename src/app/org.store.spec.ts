@@ -164,3 +164,17 @@ describe('OrgStore — editing (spec 008)', () => {
     expect(s.root()).toEqual(before);
   });
 });
+
+describe('OrgStore — title preference (spec 009)', () => {
+  beforeEach(() => localStorage.clear());
+
+  it('starts on name, is remembered, and ignores junk', () => {
+    const s = fresh();
+    expect(s.titleBy()).toBe('name');
+    s.titleBy.set('role');
+    TestBed.tick();
+    expect(fresh().titleBy()).toBe('role');
+    localStorage.setItem('orgchart.title', 'x');
+    expect(fresh().titleBy()).toBe('name');
+  });
+});

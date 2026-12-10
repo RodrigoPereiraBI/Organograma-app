@@ -12,7 +12,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTree, MatTreeModule } from '@angular/material/tree';
 import { otherMatches } from './companies';
-import { childrenOf, highlight, matchInfo, OrgNode } from './org';
+import { childrenOf, highlight, matchInfo, OrgNode, titleOf } from './org';
 import { OrgStore } from './org.store';
 
 @Component({
@@ -61,7 +61,7 @@ import { OrgStore } from './org.store';
           >
             <mat-icon class="node-icon">{{ node.children?.length ? 'groups' : 'person' }}</mat-icon>
             <span class="max-w-full shrink-0 min-w-0 overflow-hidden text-ellipsis">
-              @for (s of hl(node.name); track $index) {
+              @for (s of hl(title(node).title); track $index) {
                 @if (s.hit) {
                   <mark class="bg-[#ffe082] p-0">{{ s.text }}</mark>
                 } @else {
@@ -72,7 +72,7 @@ import { OrgStore } from './org.store';
             <span
               class="min-w-0 overflow-hidden text-ellipsis shrink whitespace-nowrap text-[#7e7e7e] text-[13px]"
             >
-              @for (s of hl(node.role); track $index) {
+              @for (s of hl(title(node).sub); track $index) {
                 @if (s.hit) {
                   <mark class="bg-[#ffe082] p-0">{{ s.text }}</mark>
                 } @else {
@@ -260,6 +260,11 @@ export class OrgTree {
   protected openOther(company: string, id: string): void {
     this.store.switchTo(company);
     this.store.select(id);
+  }
+
+  /** Bold title and grey sub follow the Nome/Cargo toggle (spec 009 FR-006). */
+  protected title(n: OrgNode) {
+    return titleOf(n, this.store.titleBy());
   }
 
   protected hl(text: string) {

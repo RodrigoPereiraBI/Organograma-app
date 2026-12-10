@@ -182,10 +182,24 @@ export function idsOf(nodes: OrgNode[], out = new Set<string>()): Set<string> {
 }
 
 /** Cytoscape elements: one node per person (card image: name + role), one edge per boss → report. */
-export function toElements(root: OrgNode): ElementDefinition[] {
+export type TitleBy = 'name' | 'role';
+
+/** What a node shows in bold, and the muted second line (spec 009). No role → the name stays the title. */
+export function titleOf(n: OrgNode, mode: TitleBy): { title: string; sub: string } {
+  return mode === 'role' && n.role.trim()
+    ? { title: n.role, sub: n.name }
+    : { title: n.name, sub: n.role };
+}
+
+export const cardOf = (n: OrgNode, mode: TitleBy): string => {
+  const t = titleOf(n, mode);
+  return nodeCard(t.title, t.sub, n.name);
+};
+
+export function toElements(root: OrgNode, mode: TitleBy = 'name'): ElementDefinition[] {
   const out: ElementDefinition[] = [];
   const walk = (n: OrgNode) => {
-    out.push({ data: { id: n.id, image: nodeCard(n.name, n.role) } });
+    out.push({ data: { id: n.id, image: cardOf(n, mode) } });
     for (const c of childrenOf(n)) {
       out.push({ data: { id: `${n.id}->${c.id}`, source: n.id, target: c.id } });
       walk(c);

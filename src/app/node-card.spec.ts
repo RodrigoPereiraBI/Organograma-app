@@ -32,4 +32,19 @@ describe('node-card', () => {
   it('no role: only the name line', () => {
     expect(svgOf(nodeCard('Organização', '')).match(/<text/g)).toHaveLength(2); // initials + name
   });
+
+  it('role as title keeps the person initials (spec 009)', () => {
+    const svg = svgOf(nodeCard('CEO', 'Ana Silva', 'Ana Silva'));
+    expect(svg).toContain('>AS<');
+    expect(svg).toContain('>CEO<');
+  });
+
+  it('a long title wraps to 2 lines and the sub keeps 1 (spec 009)', () => {
+    const svg = svgOf(
+      nodeCard('Director of Data & Advanced Anaytics', 'André Marques', 'André Marques'),
+    );
+    expect(svg).toContain('Advanced Anaytics<');
+    expect(svg).not.toContain('…');
+    expect(svg).toContain('>André Marques<');
+  });
 });
