@@ -12,7 +12,15 @@ import { OrgStore } from './org.store';
         <mat-icon>upload_file</mat-icon> Ficheiro
       </button>
       <input #file type="file" accept=".json,application/json" hidden (change)="onFile(file)" />
-      <button mat-stroked-button type="button" (click)="loadSample()">Carregar exemplo</button>
+      <button
+        mat-stroked-button
+        type="button"
+        title="Repor as empresas padrão que faltam"
+        [disabled]="!store.missingDefaults().length"
+        (click)="store.loadDefaults()"
+      >
+        Empresas padrão
+      </button>
       <details #paste>
         <summary class="cursor-pointer px-2">Colar JSON</summary>
         <div
@@ -67,14 +75,5 @@ export class JsonLoader {
     if (!f) return;
     this.store.load(await f.text(), f.name);
     input.value = ''; // allow re-selecting the same file
-  }
-
-  protected async loadSample(): Promise<void> {
-    try {
-      const res = await fetch('examples/sample-org.json');
-      this.store.load(await res.text());
-    } catch (e) {
-      this.store.error.set(`Não foi possível carregar o exemplo: ${(e as Error).message}`);
-    }
   }
 }

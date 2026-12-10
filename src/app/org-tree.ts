@@ -25,7 +25,7 @@ import { OrgStore } from './org.store';
         [dataSource]="store.filtered()"
         [childrenAccessor]="childrenOf"
         [expansionKey]="key"
-        aria-label="Organograma"
+        aria-label="Organigrama"
       >
         <mat-tree-node
           *matTreeNodeDef="let node"

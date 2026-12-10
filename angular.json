@@ -7,7 +7,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "orgchart": {
+    "organigrama-app": {
       "projectType": "application",
       "schematics": {},
       "root": "",
@@ -56,10 +56,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "orgchart:build:production"
+              "buildTarget": "organigrama-app:build:production"
             },
             "development": {
-              "buildTarget": "orgchart:build:development"
+              "buildTarget": "organigrama-app:build:development"
             }
           },
           "defaultConfiguration": "development"
