@@ -14,10 +14,11 @@ também `validBosses`, `validateDraft`, a conversão do rascunho e `readEdits`. 
 
 ## Cenários manuais
 
-Carregar `public/examples/sample-org.json` e ligar o **modo de edição**.
+Carregar `public/examples/sample-org.json`.
 
-1. **Modo (FR-004)**: com o modo desligado, a árvore está igual a hoje. Ligado, aparece a barra de edição no topo do
-   painel esquerdo.
+1. **Painel (FR-001/FR-004)**: selecionar uma pessoa; o painel de detalhe tem Editar, Acrescentar subordinado, Mudar
+   chefia e Remover, e o cabeçalho tem Categoria, Descarregar e Descartar. Editar torna os campos do painel editáveis
+   no próprio sítio; Guardar volta à leitura com os valores novos.
 2. **Acrescentar (US1)**: selecionar o Rui Costa, escolher Acrescentar subordinado, escrever "Carla Mendes",
    "Analista" e guardar. A Carla aparece no fim da equipa do Rui, na árvore e no diagrama. Guardar sem nome não é
    possível.

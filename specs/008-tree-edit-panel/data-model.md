@@ -46,7 +46,6 @@ Um `PersonEdit` vazio é retirado.
 | `applied`                     | `computed(() => applyEdits(company.root, company.edits))` da empresa vista                              |
 | `root`                        | passa a `applied().root`, por isso a árvore, o diagrama, o breadcrumb, o detalhe e a pesquisa não mudam |
 | `editWarnings`                | `applied().warnings`                                                                                    |
-| `editMode`                    | `signal(false)`, não é guardado                                                                         |
 | `editing`                     | `signal<{ kind: 'add' \| 'edit' \| 'move' \| 'remove' \| 'category'; id: string } \| null>`             |
 | `addPerson(parentId, fields)` | `people[randomUUID()] = { parent, fields }` e seleciona a pessoa nova                                   |
 | `savePerson(id, fields)`      | junta os `fields` aos de `people[id]`                                                                   |

@@ -14,7 +14,7 @@ Hoje o organograma só mostra o que vem do ficheiro carregado. Para corrigir um 
 mudar quem reporta a quem, o utilizador tem de editar o ficheiro à mão e voltar a carregá-lo. A feature 007 trouxe
 o telefone, o email e a categoria, mas também só a partir do ficheiro.
 
-O utilizador quer editar a organização aberta diretamente na aplicação, no painel esquerdo (a árvore): acrescentar,
+O utilizador quer editar a organização aberta diretamente na aplicação, no painel de detalhe (direito): acrescentar,
 corrigir, remover e mudar de chefia. O diagrama acompanha as alterações de imediato.
 
 A feature 005 (adiada) previa editar contactos, clientes e campos livres no painel de detalhe. Esta feature cobre
@@ -29,6 +29,11 @@ essa edição e acrescenta a edição da estrutura, por isso substitui a parte d
 - Q: Ao voltar a carregar o ficheiro de origem de uma organização editada, o que acontece às edições? → A: mantêm-se
   por cima do ficheiro novo (opção B). As regras estão no FR-014.
 - Q: O editor pode descarregar a organização editada? → A: sim, nesta feature (opção A), como ficheiro JSON.
+- Pedido de alteração (depois da 1.ª implementação): a edição passa do painel esquerdo para o **painel direito** (detalhe).
+  Em modo de edição, os campos visíveis tornam-se editáveis no próprio sítio; ao guardar, o painel volta à leitura e
+  mostra os valores editados. O FR-001 foi atualizado.
+- Pedido de alteração: retirar o "modo de edição" (eram precisos 2 cliques para editar). Os botões de edição do
+  painel direito ficam sempre disponíveis. O FR-004 foi atualizado.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -163,16 +168,18 @@ chefia, na árvore e no diagrama.
 
 ### Functional Requirements
 
-- **FR-001**: Toda a edição MUST fazer-se a partir do painel esquerdo (a árvore). Depois de guardar, a árvore, o
+- **FR-001**: A edição de uma pessoa MUST fazer-se no painel de detalhe (direito): com Editar, os campos visíveis
+  (nome, cargo, contactos, clientes, informação) tornam-se editáveis no próprio sítio, e as ações acrescentar, mudar
+  chefia e remover ficam no topo do painel. As ações da organização (categoria, descarregar, descartar) ficam no
+  cabeçalho. Ao guardar, o painel volta à leitura e mostra os valores editados. Depois de guardar, a árvore, o
   diagrama, o breadcrumb, o painel de detalhe e a pesquisa MUST mostrar os dados novos de imediato, sem recarregar.
 - **FR-002**: Remover uma pessoa MUST pedir confirmação. Se a pessoa tiver subordinados, o sistema MUST mostrar
   quantas pessoas estão abaixo dela e pedir uma escolha: reatribuir os subordinados diretos à chefia da pessoa
   removida, ou remover em cascata. Cancelar MUST não alterar nada.
 - **FR-003**: Nenhuma operação MUST criar ciclos na hierarquia: uma pessoa nunca pode ficar por baixo de si mesma
   ou de alguém da sua equipa.
-- **FR-004**: Qualquer pessoa que use a aplicação pode editar, mas só com o "modo de edição" ligado. Com o modo
-  desligado, a árvore MUST mostrar-se como hoje, sem controlos de edição. O modo MUST começar desligado sempre que a
-  aplicação abre. Desligar o modo com uma edição a meio MUST pedir confirmação, porque a edição não guardada se perde.
+- **FR-004**: Qualquer pessoa que use a aplicação pode editar. Não há modo de edição: os botões de edição estão sempre
+  no painel de detalhe (alteração pedida pelo utilizador, que substitui a resposta 1B; ver Clarifications).
 - **FR-005**: O editor MUST poder acrescentar uma pessoa como subordinada de qualquer pessoa da organização aberta,
   incluindo a raiz virtual "Organização". O nome MUST ser obrigatório; os outros campos são opcionais.
 - **FR-006**: O editor MUST poder alterar, numa pessoa, o nome, o cargo, o telefone, o email, os clientes e os campos
@@ -242,14 +249,13 @@ chefia, na árvore e no diagrama.
 
 ## Assumptions
 
-- "Editor" é qualquer pessoa que usa a aplicação neste browser, com o modo de edição ligado. A aplicação não tem
-  contas (constituição, princípio II).
-- O modo de edição não fica guardado: começa sempre desligado.
+- "Editor" é qualquer pessoa que usa a aplicação neste browser. A aplicação não tem contas (constituição, princípio
+  II).
 - Reatribuir os subordinados quer dizer passá-los para a chefia direta da pessoa removida. Escolher outra chefia para
   eles faz-se depois, com "mudar de chefia" (US4).
 - A ordem dos subordinados não se edita: as pessoas acrescentadas ou movidas vão para o fim.
 - Não há "desfazer". A proteção contra erros é a confirmação nas remoções e o "cancelar" nas edições.
-- Os controlos de edição ficam na árvore e num formulário aberto a partir dela. O diagrama continua só de leitura
+- Os controlos de edição ficam no painel de detalhe e no cabeçalho. O diagrama continua só de leitura
   (constituição, princípio IV): não se arrastam nós nem se edita a partir dele.
 - A constituição hoje diz "Fora de âmbito na v1: edição". Esta feature precisa de uma emenda à constituição, que o
   plan vai indicar.

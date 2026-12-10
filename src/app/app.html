@@ -57,13 +57,30 @@
       <button
         mat-icon-button
         type="button"
-        aria-label="Modo de edição"
-        title="Modo de edição"
-        [attr.aria-pressed]="store.editMode()"
-        [style.background]="store.editMode() ? '#e0f4f7' : null"
-        (click)="store.setEditMode(!store.editMode())"
+        aria-label="Categoria da organização"
+        title="Categoria da organização"
+        (click)="editCategory()"
       >
-        <mat-icon>{{ store.editMode() ? 'edit_off' : 'edit' }}</mat-icon>
+        <mat-icon>sell</mat-icon>
+      </button>
+      <button
+        mat-icon-button
+        type="button"
+        aria-label="Descarregar JSON"
+        title="Descarregar JSON"
+        (click)="download()"
+      >
+        <mat-icon>download</mat-icon>
+      </button>
+      <button
+        mat-icon-button
+        type="button"
+        aria-label="Descartar edições"
+        title="Descartar edições"
+        [disabled]="!store.company()?.edits"
+        (click)="discard()"
+      >
+        <mat-icon>restart_alt</mat-icon>
       </button>
     </div>
   }
@@ -87,7 +104,6 @@
   <aside
     class="w-[360px] min-w-[200px] max-w-[70vw] shrink-0 resize-x overflow-auto border-r border-[#e0e0e0]"
   >
-    <app-tree-editor />
     <app-org-tree />
   </aside>
   <section class="relative min-w-0 flex-1"><app-org-graph /></section>

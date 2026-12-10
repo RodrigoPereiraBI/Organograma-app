@@ -2,7 +2,8 @@
 Sync Impact Report
 - Version change: 2.1.0 → 2.2.0 (MINOR: principle III widened; editing moves into scope, feature 008)
 - Modified: III. the source of truth is the loaded JSON plus the edits stored for it; views derive from applying
-  the edits. Restrições Técnicas: editing is no longer out of scope; it happens only from the tree (left panel)
+  the edits. Restrições Técnicas: editing is no longer out of scope; person edits happen in place in the detail
+  panel (right), organization actions in the header
 - Unchanged: IV. the graph stays read-only (no editing from the diagram)
 - Previous: 2.1.0 added the Tailwind styling rule; 2.0.0 redefined principle II (persistência só local, feature 004)
 - Removed sections: none
@@ -70,8 +71,8 @@ Sync Impact Report
   (deprecated) MUST NOT ser usados.
 - Formatos de entrada: JSON aninhado (feature 001) e export JSON do draw.io (feature 003), ambos
   convertidos para a mesma árvore antes de chegar às vistas.
-- A edição da árvore MUST fazer-se só a partir da tree (painel esquerdo). O grafo continua só de leitura
-  (princípio IV).
+- A edição de uma pessoa MUST fazer-se no painel de detalhe (direito), com os campos editáveis no próprio sítio; as
+  ações da organização ficam no cabeçalho. O grafo continua só de leitura (princípio IV).
 - Fora de âmbito: virtual scroll.
 
 ## Fluxo de Trabalho

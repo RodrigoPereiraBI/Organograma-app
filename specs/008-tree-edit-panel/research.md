@@ -61,7 +61,16 @@ Os avisos não apagam nada: a edição fica guardada e é tentada outra vez no p
 - **Rationale**: tem de ser único entre carregamentos e browsers, para a idempotência do R2 funcionar com ficheiros
   descarregados.
 
-## R5. Onde fica a UI: no painel esquerdo, sobre a pessoa selecionada
+## R5. Onde fica a UI: no painel de detalhe (revisto a pedido do utilizador)
+
+- **Decisão atual**: o painel de detalhe (direito) mostra no topo os botões Editar, Acrescentar
+  subordinado, Mudar chefia e Remover. Editar torna os campos visíveis em inputs no próprio sítio (nome e cargo no
+  cabeçalho, contactos, clientes, informação); Chefe/Subordinados/Total ficam só de leitura. Acrescentar usa o mesmo
+  layout vazio. Ao guardar, o painel volta à leitura com os valores novos. Categoria, Descarregar e Descartar ficam no
+  cabeçalho da aplicação, junto ao toggle (são da organização; o painel só existe com uma pessoa selecionada). A
+  categoria usa um `prompt()` nativo. Trocar de pessoa ou fechar o painel com uma edição aberta pede confirmação.
+
+### Decisão original (substituída): no painel esquerdo, sobre a pessoa selecionada
 
 - **Decision**: com o modo de edição ligado, aparece no topo do painel esquerdo (por cima da árvore) uma barra com:
   - ações da pessoa selecionada: **Acrescentar subordinado**, **Editar**, **Mudar chefia**, **Remover**;
@@ -102,9 +111,9 @@ Os avisos não apagam nada: a edição fica guardada e é tentada outra vez no p
   `applyEdits` volta a verificar os ciclos (FR-003).
 - **Depois de remover**: a seleção passa para a chefia da pessoa removida.
 
-## R8. Modo de edição e edições a meio
+## R8. Edições a meio (o modo de edição foi retirado a pedido do utilizador)
 
-- `editMode` e `editing` (a ação aberta) são signals no `OrgStore` e não são guardados.
+- `editing` (a ação aberta) é um signal no `OrgStore` e não é guardado.
 - Desligar o modo, mudar de organização ou remover a pessoa que se está a editar, com um formulário aberto, pede um
   `confirm()` (FR-004, spec Edge Cases). Se o editor cancelar, nada muda.
 

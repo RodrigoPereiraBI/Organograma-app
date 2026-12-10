@@ -13,9 +13,9 @@ Acrescentar e mover são a mesma operação ("fica por baixo de X"), e ids de pe
 idempotente, o que permite descarregar e voltar a carregar.
 
 O `OrgStore` passa `root` para `applied().root`, por isso a árvore, o diagrama, o breadcrumb, o detalhe e a pesquisa
-não mudam. Com o modo de edição ligado, uma barra no topo do painel esquerdo age sobre a pessoa selecionada
-(acrescentar, editar, mudar chefia, remover) e sobre a organização (categoria, descarregar, descartar). Cada ação
-abre um formulário curto no mesmo sítio (`tree-editor.ts`). O diagrama continua só de leitura.
+não mudam. O painel de detalhe (direito) ganha as ações da pessoa (editar, acrescentar,
+mudar chefia, remover) e edita os campos no próprio sítio; as ações da organização (categoria, descarregar,
+descartar) ficam no cabeçalho (research R5, revisto). O diagrama continua só de leitura.
 
 ## Technical Context
 
@@ -45,7 +45,7 @@ Corre em cada alteração, porque é um `computed` (SC-002: menos de 1 s até ao
 - uma edição inválida, guardada ou vinda de um ficheiro novo, nunca impede a organização de abrir: dá um aviso e não
   se perde (FR-014);
 - não há ciclos (FR-003);
-- o modo de edição não é guardado.
+- não há modo de edição: os botões de edição do painel estão sempre disponíveis.
 
 **Scale/Scope**: 3 ficheiros novos (`edits.ts`, `edits.spec.ts`, `tree-editor.ts`). Alterações em `companies.ts`,
 `org.store.ts`, `app.html`, `app.ts` (o toggle), `json-loader.ts` (os avisos das edições), nos testes e na
@@ -93,10 +93,11 @@ src/app/
 │                       #   validateDraft, draftFromNode, fieldsFromDraft, readEdits, exportJson
 ├── edits.spec.ts       # NOVO
 ├── companies.ts        # Company.edits; o upsert mantém os edits; o readStored chama readEdits
-├── org.store.ts        # applied/root/editWarnings; editMode, editing; addPerson, savePerson, movePerson,
+├── org.store.ts        # applied/root/editWarnings; editing; addPerson, savePerson, movePerson,
 │                       #   removePerson, setCategory, discardEdits; confirmação ao mudar de empresa
-├── tree-editor.ts      # NOVO: barra de edição + formulários (add/edit/move/remove/category), descarregar
-├── app.html / app.ts   # toggle "Modo de edição" no cabeçalho; <app-tree-editor> no topo do <aside>
+├── detail-panel.ts     # leitura + edição no próprio sítio (edit/add/move/remove)
+├── detail-panel.spec.ts# smoke test da edição no painel
+├── app.html / app.ts   # toggle "Modo de edição" + categoria/descarregar/descartar no cabeçalho
 └── json-loader.ts      # lista de avisos = warnings + editWarnings
 ```
 

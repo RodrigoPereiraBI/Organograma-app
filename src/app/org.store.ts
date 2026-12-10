@@ -43,8 +43,6 @@ export class OrgStore {
   /** Detail panel visibility; closing it keeps the selection (FR-027). */
   readonly detailOpen = signal(false);
   readonly allWarnings = computed(() => [...this.warnings(), ...this.editWarnings()]);
-  /** Edit mode (spec 008 FR-004); never saved, starts off. */
-  readonly editMode = signal(false);
   readonly editing = signal<Editing | null>(null);
 
   /** Category key picked in the company menu; null = all (spec 007). Not saved. */
@@ -147,11 +145,6 @@ export class OrgStore {
     return true;
   }
 
-  setEditMode(on: boolean): void {
-    if (!on && !this.leaveEdit()) return;
-    this.editMode.set(on);
-  }
-
   /** Changes the edits of the company on screen; empty entries are dropped. */
   private companyEdits(fn: (e: CompanyEdits) => void): void {
     const name = this.current();
@@ -222,11 +215,13 @@ export class OrgStore {
 
   select(id: string): void {
     if (!this.index()?.byId.has(id)) return;
+    if (id !== this.selectedId() && !this.leaveEdit()) return;
     this.selectedId.set(id);
     this.detailOpen.set(true);
   }
 
   closeDetail(): void {
+    if (!this.leaveEdit()) return;
     this.detailOpen.set(false);
   }
 

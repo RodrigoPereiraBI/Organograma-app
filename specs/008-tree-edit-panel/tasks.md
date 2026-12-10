@@ -240,6 +240,21 @@ a categoria nova aparece no menu.
 
 ---
 
+## Phase 9: Pedido de alteração — edição no painel direito
+
+- [X] T035 Mover a UI de edição de src/app/tree-editor.ts para src/app/detail-panel.ts: em modo de edição, ações da pessoa
+  no topo do painel; Editar/Acrescentar tornam os campos visíveis em inputs no próprio sítio; ao guardar o painel volta
+  à leitura (research R5, revisto). Apagar src/app/tree-editor.ts e src/app/tree-editor.spec.ts.
+- [X] T036 Em src/app/app.html e src/app/app.ts, pôr Categoria (`prompt()`), Descarregar e Descartar no cabeçalho, ao lado
+  do toggle; em src/app/org.store.ts, `select` e `closeDetail` pedem confirmação com uma edição aberta.
+- [X] T037 Criar src/app/detail-panel.spec.ts (smoke test: só leitura fora do modo; raiz sem Remover/Mudar chefia; editar
+  o cargo no sítio e guardar mostra o valor novo) e atualizar spec (FR-001), research R5, plan, quickstart e a
+  constituição.
+
+- [X] T038 Retirar o modo de edição: apagar o toggle de src/app/app.html e `editMode`/`setEditMode` de
+  src/app/org.store.ts; os botões de src/app/detail-panel.ts e as ações da organização no cabeçalho ficam sempre
+  visíveis. Atualizar src/app/detail-panel.spec.ts, spec (FR-004), research R8, data-model e quickstart.
+
 ## Dependencies & Execution Order
 
 - **Fase 1** (T001), depois a **fase 2** (T002–T010). As duas bloqueiam todas as stories.
